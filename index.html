@@ -405,7 +405,11 @@ new MutationObserver(ap).observe(document.getElementById("app"),{childList:true}
 .mymc p{color:var(--mut);margin:14px 0 10px;text-align:center;font-size:14px}
 .mymc .wb{display:block;text-align:center;border:1px solid var(--ac);color:var(--ac);padding:11px;border-radius:12px;text-decoration:none;margin-bottom:10px}
 .mymc .cl{display:block;width:100%;background:var(--ac);color:var(--acfg);font-weight:700;border:0;border-radius:12px;padding:13px;font-size:16px}
-#my .x{background:none;border:0;color:var(--mut);font-size:16px;padding:2px 6px;cursor:pointer}
+#my .x{background:none;border:0;color:var(--mut);font-size:24px;line-height:1;padding:2px 12px 8px;cursor:pointer}
+#my .mw{position:relative}
+#my .mn{position:absolute;left:0;top:100%;z-index:5;min-width:230px;background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#my .mn[hidden]{display:none}
+#my .mn a,#my .mn button{display:block;width:100%;text-align:right;background:none;border:0;color:var(--fg);padding:11px 10px;font-size:14px;font-family:inherit;text-decoration:none;border-radius:8px;cursor:pointer}
 #admb{display:block;margin:6px auto 20px 6px;background:none;border:0;color:var(--mut);opacity:.18;font-size:11px;line-height:1;padding:6px;cursor:pointer}
 </style>
 <p id="cpy" style="text-align:center;margin:26px 16px 0;font-size:12px;color:var(--mut);opacity:.8">© <span id="cy">2026</span> Gal Farage Hairdresser · כל הזכויות שמורות</p>
@@ -604,6 +608,8 @@ function pop(d,id){
  var w=el("a","wb","💬 הודעה לגל בוואטסאפ");w.href="https://wa.me/972549713914";w.target="_blank";w.rel="noopener noreferrer";c.appendChild(w);
  var b=el("button","cl","הבנתי, תודה");b.type="button";b.onclick=function(){o.remove()};c.appendChild(b);
  o.appendChild(c);document.body.appendChild(o);mark(id)}
+function shut(){if(!box)return;box.querySelectorAll(".mn").forEach(function(m){m.hidden=true});box.querySelectorAll(".x").forEach(function(b){b.setAttribute("aria-expanded","false")})}
+document.addEventListener("click",shut);
 function draw(){
  if(!box)return;box.textContent="";var n=0,t=td();
  ids.forEach(function(id){var d=S[id];if(d===undefined)return;
@@ -612,9 +618,15 @@ function draw(){
   else{if(d.date<t)return;c.appendChild(el("b",null,fd(d.date)+" · "+d.time));if(d.svc)c.appendChild(el("span",null,d.svc));
    c.appendChild(el("span",d.status==="approved"?"ok":null,d.status==="approved"?"✅ התור אושר. מחכים לך!":"⏳ ממתין לאישור של גל. כאן יופיע עדכון ברגע שהתור יאושר."));
    if(d.status==="approved"){if(d.price)c.appendChild(el("span",null,"💰 ₪"+d.price));if(d.place)c.appendChild(el("span",null,"📍 "+d.place));if(d.prods)c.appendChild(el("span",null,"🛍️ "+d.prods))}}
-  var x=el("button","x","✕");x.type="button";x.setAttribute("aria-label","הסרה מהרשימה");
-  x.onclick=function(){ids=ids.filter(function(i){return i!==id});sv();if(W[id]){try{W[id]()}catch(e){}delete W[id]}delete S[id];draw()};
-  r.appendChild(c);r.appendChild(x);if(!n)box.appendChild(el("h2",null,"התור שלי"));box.appendChild(r);n++});
+  var mw=el("div","mw"),x=el("button","x","⋯"),mn=el("div","mn");x.type="button";x.setAttribute("aria-label","אפשרויות התור");x.setAttribute("aria-haspopup","true");mn.hidden=true;
+  if(d&&d!==0){var ch=el("a",null,"🔄 בקשה לשינוי או ביטול התור"),dd=d.date.split("-").reverse().slice(0,2).join("/");
+   ch.href="https://wa.me/972549713914?text="+encodeURIComponent("שלום גל, אשמח לשנות את התור שלי מיום "+fd(d.date)+" בשעה "+d.time+(d.svc?" ("+d.svc+")":"")+". אפשר לתאם יום או שעה אחרים?");ch.target="_blank";ch.rel="noopener noreferrer";
+   ch.onclick=function(){mn.hidden=true;try{fetch("https://ntfy.sh/galfarage-5ab5a306c4d3adc4",{method:"POST",body:"🔄 לקוחה מבקשת לשנות תור ב־"+dd+" בשעה "+d.time,keepalive:true}).catch(function(){})}catch(e){}};mn.appendChild(ch)}
+  var rm=el("button",null,"🗑️ הסרה מהרשימה");rm.type="button";
+  rm.onclick=function(){ids=ids.filter(function(i){return i!==id});sv();if(W[id]){try{W[id]()}catch(e){}delete W[id]}delete S[id];draw()};if(d===0)mn.appendChild(rm);
+  x.onclick=function(ev){ev.stopPropagation();var open=mn.hidden;shut();mn.hidden=!open;x.setAttribute("aria-expanded",String(open))};
+  mw.appendChild(x);mw.appendChild(mn);
+  r.appendChild(c);r.appendChild(mw);if(!n)box.appendChild(el("h2",null,"התור שלי"));box.appendChild(r);n++});
  box.hidden=!n}
 function watch(){var g=window.GFB;if(!g||!g.ok)return;ld();ids.forEach(function(id){if(W[id])return;
  try{W[id]=g.watchSt(id,function(d){S[id]=d||0;draw();if(d&&d.status==="approved"&&d.date>=td()&&seen().indexOf(id)<0)pop(d,id)},function(){S[id]=0;draw()})}catch(e){}})}
