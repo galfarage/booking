@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 input,select{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);margin-bottom:10px}
 .go{width:100%;padding:14px;border:0;border-radius:12px;background:var(--ac);color:var(--acfg);font-weight:700}
 .go:disabled{opacity:.5}
-.msg{margin-top:12px;min-height:24px}.err{color:var(--bad)}
+.msg{margin-top:12px;min-height:24px;white-space:pre-line;line-height:1.7}.err{color:var(--bad)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin-bottom:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
 .row button{border:1px solid var(--bad);color:var(--bad);background:none;border-radius:8px;padding:4px 10px}
 .mut{color:var(--mut)}
@@ -253,11 +253,11 @@ function render0(){
   app.appendChild(n);app.appendChild(p);
   if(where==="visit"){var ad=el("input");ad.placeholder="כתובת ביבנה להגעה";ad.id="ad";app.appendChild(ad);var fr=el("div","fd");var fl=el("input");fl.placeholder="קומה";fl.id="fl";var dr2=el("input");dr2.placeholder="מספר דלת";dr2.id="dd";fr.appendChild(fl);fr.appendChild(dr2);app.appendChild(fr);var bc=el("input");bc.placeholder="קוד כניסה לבניין (אם יש)";bc.id="bc";app.appendChild(bc)}
   if(svc&&svc.id.charAt(0)==="3")app.appendChild(payBox());
-  var g=el("button","go","שליחת בקשה בוואטסאפ");g.id="go";g.onclick=book;app.appendChild(g);
+  var g=el("button","go","שליחת בקשה לתור");g.id="go";g.onclick=book;app.appendChild(g);
   app.appendChild(el("div","msg")).id="msg";
   
 }
-function showWa(t){var m=document.getElementById("msg");if(!m)return;var a=el("a","wa","שלחו הודעה לגל בוואטסאפ");a.href="https://wa.me/972549713914?text="+encodeURIComponent(t);a.target="_blank";a.rel="noopener noreferrer";m.appendChild(document.createElement("br"));m.appendChild(a);m.appendChild(el("p","mut","אחרי השליחה אחזור אליך באותו יום עסקים, ברגע שאתפנה."))}
+function showWa(t){var m=document.getElementById("msg");if(!m)return;var a=el("a","wa","📲 שליחת ההודעה לגל בוואטסאפ");a.href="https://wa.me/972549713914?text="+encodeURIComponent(t);a.target="_blank";a.rel="noopener noreferrer";m.appendChild(document.createElement("br"));m.appendChild(a);m.appendChild(el("p","mut","גל יחזור אליכם באותו יום עסקים, ברגע שיתפנה."))}
 function showCal(d,t,dur,nme,loc){var m=document.getElementById("msg");if(!m)return;
   function f(x){return x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+"T"+pad(x.getHours())+pad(x.getMinutes())+"00"}
   var a=new Date(d+"T"+t+":00"),b=new Date(a.getTime()+dur*60000),title=nme+" – גל פרג׳";
@@ -276,8 +276,8 @@ function book(){
   var when=day.split("-").reverse().join("/")+" בשעה "+slot;
   var txt="שלום גל, אשמח לקבוע תור:\n"+nm+(ph?" · "+ph:"")+"\n"+svc.name+" (₪"+svc.price+")\n"+when+"\n"+(where==="home"?"התור אצלך בבית ביבנה, אשמח לקבל את הכתובת":"הגעה אליי: "+adr+(code?"\nקוד כניסה לבניין: "+code:""));
   txt+=cartTxt();var hl=svc.id.charAt(0)==="3";if(hl)txt+="\nמקדמה ₪150: אשלח אסמכתא";
-  function go(){
-  say("נפתח וואטסאפ עם הבקשה. התור מאושר אחרי שתקבלו תשובה מגל.");
+  function go(saved){
+  say(saved?"✅ הבקשה התקבלה והשעה נשמרה עבורך!\nשלב אחרון: לחצו על הכפתור למטה ושלחו לגל הודעה בוואטסאפ. התור יאושר סופית ברגע שגל יחזור אליכם.":"📲 כמעט סיימנו! נפתח וואטסאפ עם פרטי התור, רק ללחוץ שליחה (אם לא נפתח, לחצו על הכפתור למטה). התור יאושר סופית ברגע שגל יחזור אליכם.");
   showWa(txt);showCal(day,slot,svc.dur||30,svc.name,where==="home"?"אצל גל, יבנה":adr);try{localStorage.setItem("g_nm",nm);localStorage.setItem("g_ph",ph||"")}catch(e){}
   if(where==="home")showAddr();if(hl)showPay("שלום גל, שילמתי מקדמה של ₪150 עבור תור גוונים ב"+when+" ("+nm+"). מצורפת אסמכתא.");
   try{window.open("https://wa.me/972549713914?text="+encodeURIComponent(txt),"_blank")}catch(e){}
@@ -286,7 +286,7 @@ function book(){
   var ks=keysFor(slot,svc.dur||30),ap={date:day,time:slot,name:nm,phone:ph,svc:svc.name,price:String(svc.price),dur:svc.dur||30,where:where,addr:adr,code:code,dep:hl,prods:cartTxt().replace(/^\n🛍️ מוצרים להביא לתור: /,""),note:""};
   say("שומר את התור…");
   var done=false,tm=setTimeout(function(){if(!done){done=true;go()}},9000);
-  g.book(ap,ks).then(function(){if(done)return;done=true;clearTimeout(tm);go()}).catch(function(e){if(done)return;done=true;clearTimeout(tm);
+  g.book(ap,ks).then(function(){if(done)return;done=true;clearTimeout(tm);go(true)}).catch(function(e){if(done)return;done=true;clearTimeout(tm);
     if(g.live&&e&&e.code==="permission-denied"){slot=null;render();say("מצטערים, השעה הזו נתפסה הרגע. בחרו שעה אחרת.",1)}else go()});
 }
 render();
