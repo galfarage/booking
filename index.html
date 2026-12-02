@@ -198,6 +198,8 @@ function render0(){
   app.appendChild(wr);
   var up=HOME_DATES.filter(function(s){return s>=ds(new Date())}).sort().slice(0,2).map(function(s){var p=s.split("-");return p[2]+"/"+p[1]}),upt=up.length?"בימים המרוכזים הקרובים: "+up.join(", ")+" ובימי שישי":"בימי שישי";
   app.appendChild(el("p","mut",where==="visit"?"ההגעה לבית הלקוח/ה היא רק ביבנה. גרים מחוץ ליבנה? אפשר להגיע אליי הביתה: בחרו ״אצלי בבית״ ("+upt+" מ־"+hm(HOME_FRI_FROM)+").":"קבלה בבית ביבנה: "+upt+" מ־"+hm(HOME_FRI_FROM)+" עד "+hm(HOME_FRI_TO)+". בימי שישי: תספורת גבר / ילד (כולל ילד עד גיל 5) בלבד."));
+  if(!svc){try{var lt=JSON.parse(localStorage.getItem("g_last")||"null");if(lt&&/^\d-\d+$/.test(lt.id)){var li=lt.id.split("-"),ls=SERVICES[+li[0]]&&SERVICES[+li[0]][1][+li[1]];
+   if(ls){var lb=el("button","again","🔁 הזמנה חוזרת: "+ls[0]);lb.type="button";lb.onclick=function(){where=lt.w==="home"?"home":"visit";svc={id:lt.id,name:ls[0],price:ls[1],dur:DU(+li[0],+li[1],ls),bname:ls[0],base:ls[1]};addons=[];slot=null;day=null;render();window.scrollTo(0,document.body.scrollHeight*0.35)};app.appendChild(lb)}}}catch(e){}}
   app.appendChild(el("h2",null,"שירותים ומחירים"));
   var cat=el("div","cat");
   SERVICES.forEach(function(g,gi){
@@ -282,7 +284,7 @@ function book(){
   if(saved&&id&&window.gMyAdd)try{gMyAdd(id)}catch(e){}
   if(saved)try{fetch("https://ntfy.sh/galfarage-5ab5a306c4d3adc4",{method:"POST",body:"🔔 בקשת תור חדשה ל־"+day.split("-").reverse().slice(0,2).join("/")+" בשעה "+slot,keepalive:true}).catch(function(){})}catch(e){}
   say(saved?"✅ הבקשה התקבלה והשעה נשמרה עבורך!\nשלב אחרון: לחצו על הכפתור למטה ושלחו לגל הודעה בוואטסאפ. התור יאושר סופית ברגע שגל יחזור אליכם. את הסטטוס אפשר לראות בראש הדף תחת ״התור שלי״.":"📲 כמעט סיימנו! נפתח וואטסאפ עם פרטי התור, רק ללחוץ שליחה (אם לא נפתח, לחצו על הכפתור למטה). התור יאושר סופית ברגע שגל יחזור אליכם.");
-  showWa(txt);showCal(day,slot,svc.dur||30,svc.name,where==="home"?"אצל גל, יבנה":adr);try{localStorage.setItem("g_nm",nm);localStorage.setItem("g_ph",ph||"")}catch(e){}
+  showWa(txt);showCal(day,slot,svc.dur||30,svc.name,where==="home"?"אצל גל, יבנה":adr);try{localStorage.setItem("g_nm",nm);localStorage.setItem("g_ph",ph||"");localStorage.setItem("g_last",JSON.stringify({id:svc.id,w:where}))}catch(e){}
   if(where==="home")showAddr();if(hl)showPay("שלום גל, שילמתי מקדמה של ₪150 עבור תור גוונים ב"+when+" ("+nm+"). מצורפת אסמכתא.");
   try{window.open("https://wa.me/972549713914?text="+encodeURIComponent(txt),"_blank")}catch(e){}
   }
@@ -336,6 +338,27 @@ var st=document.createElement("div");st.textContent="★★★★★";st.style.c
 var t=document.createElement("div");t.textContent="״"+v[1]+"״";t.style.margin="4px 0";
 var n=document.createElement("small");n.textContent="— "+v[0];n.style.color="var(--mut)";
 c.appendChild(st);c.appendChild(t);c.appendChild(n);r.appendChild(c)});r.hidden=false})();
+</script>
+<style>.rvs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.rvc{flex:0 0 78%;max-width:300px;scroll-snap-align:start;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;font-size:14px}.rvc .rtx{margin:4px 0;max-height:5.6em;overflow:hidden}.rst{color:var(--ac);letter-spacing:2px;font-size:13px}.rvb{display:block;margin:8px auto 0;background:none;border:1px solid var(--ac);color:var(--ac);border-radius:20px;padding:8px 18px;font-size:14px;font-family:inherit;cursor:pointer}.rvb:disabled{opacity:.8;border-color:var(--bd);color:var(--mut)}.rvf{margin-top:10px;display:grid;gap:8px}.rvf input,.rvf textarea{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--bd);color:var(--fg);border-radius:10px;padding:10px;font-family:inherit;font-size:15px}.rsel{display:flex;gap:4px;justify-content:center}.rsel button{background:none;border:0;font-size:28px;color:var(--bd);cursor:pointer;padding:0 2px}.rsel button.on{color:var(--ac)}</style>
+<script>
+(function(){var r=document.getElementById("rev");if(!r)return;var L=[],open=false,sent=false,stars=5;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function draw(){r.textContent="";
+ var h=el("h2",null,"מה הלקוחות אומרים");h.style.cssText="color:var(--ac);font-size:18px;margin:0 0 8px";
+ if(L.length){r.appendChild(h);var sc=el("div","rvs");L.slice().sort(function(a,b){return((b.ts&&b.ts.seconds)||0)-((a.ts&&a.ts.seconds)||0)}).slice(0,12).forEach(function(v){var c=el("div","rvc");c.appendChild(el("div","rst",new Array((+v.stars||5)+1).join("★")));c.appendChild(el("div","rtx","״"+v.text+"״"));c.appendChild(el("small",null,"— "+v.name));sc.appendChild(c)});r.appendChild(sc)}
+ var b=el("button","rvb",sent?"✅ תודה! הביקורת תפורסם אחרי אישור של גל":(open?"סגירה":(L.length?"✍️ כתבו ביקורת":"⭐ היית אצלי? כתבו ביקורת")));b.type="button";
+ if(sent)b.disabled=true;else b.onclick=function(){open=!open;draw()};r.appendChild(b);
+ if(open&&!sent){var f=el("div","rvf"),n=el("input");n.placeholder="שם פרטי";n.maxLength=30;var st=el("div","rsel");
+  for(var i=1;i<=5;i++)(function(i){var s=el("button",i<=stars?"on":"","★");s.type="button";s.setAttribute("aria-label",i+" כוכבים");s.onclick=function(){stars=i;[].forEach.call(st.children,function(c,j){c.className=j<i?"on":""})};st.appendChild(s)})(i);
+  var t=el("textarea");t.placeholder="איך היה? (עד 250 תווים)";t.maxLength=250;t.rows=3;var m=el("small",null,""),go=el("button","rvb","שליחה");go.type="button";
+  go.onclick=function(){var nm=n.value.trim(),tx=t.value.trim();if(!nm||tx.length<3){m.textContent="נא למלא שם וביקורת קצרה";return}
+   go.disabled=true;m.textContent="שולח…";var g=window.GFB;if(!g||!g.ok){m.textContent="לא ניתן לשלוח כרגע, נסו שוב מאוחר יותר";go.disabled=false;return}
+   g.revAdd({name:nm,text:tx,stars:stars}).then(function(){sent=true;try{localStorage.setItem("g_rv","1")}catch(e){}
+    try{fetch("https://ntfy.sh/galfarage-5ab5a306c4d3adc4",{method:"POST",body:"⭐ ביקורת חדשה ממתינה לאישור",keepalive:true}).catch(function(){})}catch(e){}draw()}).catch(function(){m.textContent="לא הצלחנו לשלוח, נסו שוב";go.disabled=false})};
+  f.appendChild(n);f.appendChild(st);f.appendChild(t);f.appendChild(go);f.appendChild(m);r.appendChild(f)}
+ r.hidden=false}
+function start(){var g=window.GFB;if(!g||!g.ok)return;draw();g.revPub(function(a){L=a;draw()})}
+window.addEventListener("gfb",start);if(window.GFB)start()})();
 </script>
 <div id="promo" hidden style="position:relative;margin:0;padding:8px 14px;text-align:center;background:var(--ac);color:var(--acfg);font-weight:700"></div>
 <button id="stk" type="button" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:40;padding:12px 22px;border-radius:26px;border:0;background:var(--ac);color:var(--acfg);font:700 16px system-ui;box-shadow:0 6px 20px #000a">📅 לקביעת תור</button>
@@ -411,6 +434,7 @@ new MutationObserver(ap).observe(document.getElementById("app"),{childList:true}
 #my .mn{position:absolute;left:0;top:100%;z-index:5;min-width:230px;background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 #my .mn[hidden]{display:none}
 #my .mn a,#my .mn button{display:block;width:100%;text-align:right;background:none;border:0;color:var(--fg);padding:11px 10px;font-size:14px;font-family:inherit;text-decoration:none;border-radius:8px;cursor:pointer}
+.again{display:block;width:100%;margin:10px 0;background:var(--card);border:1px dashed var(--ac);color:var(--ac);border-radius:12px;padding:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
 #admb{display:block;margin:6px auto 20px 6px;background:none;border:0;color:var(--mut);opacity:.18;font-size:11px;line-height:1;padding:6px;cursor:pointer}
 </style>
 <p id="cpy" style="text-align:center;margin:26px 16px 0;font-size:12px;color:var(--mut);opacity:.8">© <span id="cy">2026</span> Gal Farage Hairdresser · כל הזכויות שמורות</p>
@@ -419,7 +443,7 @@ new MutationObserver(ap).observe(document.getElementById("app"),{childList:true}
 <script>
 (function(){
 var K="gal_appts_v1",PK="gal_admin_pw",EK="gal_admin_email",O=document.getElementById("admo"),HEB=["א","ב","ג","ד","ה","ו","ש"],MON=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
-var A=[],cur=new Date(),sel=null,editId=null,paste="",fb=false,view="main";cur.setDate(1);
+var RV=[],A=[],cur=new Date(),sel=null,editId=null,paste="",fb=false,view="main";cur.setDate(1);
 function G(){return window.GFB&&window.GFB.ok?window.GFB:null}
 function ld(){if(fb)return;try{A=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){A=[]}}
 function sv(){if(fb)return;try{localStorage.setItem(K,JSON.stringify(A))}catch(e){alert("לא ניתן לשמור בדפדפן הזה")}}
@@ -444,7 +468,7 @@ function approve(a){
  a.status="approved";sv();main()}
 function top(back){var x=h("button",null,back?"→ חזרה":"✕ סגירה");x.onclick=back?main:function(){O.hidden=true};return x}
 function msgView(t){view="msg";O.textContent="";O.appendChild(top());O.appendChild(h("p","m",t))}
-function startFb(){fb=true;var g=G();g.watchAppts(function(l){A=l;if(view==="main"&&!O.hidden)main()},function(){fb=false;msgView("אין הרשאה לקרוא את התורים. בדוק שנכנסת עם האימייל של המנהל ושכללי האבטחה הוגדרו.")});main()}
+function startFb(){fb=true;var g=G();try{g.revAll(function(l){RV=l;if(view==="main"&&!O.hidden)main()})}catch(e){}g.watchAppts(function(l){A=l;if(view==="main"&&!O.hidden)main()},function(){fb=false;msgView("אין הרשאה לקרוא את התורים. בדוק שנכנסת עם האימייל של המנהל ושכללי האבטחה הוגדרו.")});main()}
 function login(){
  O.textContent="";view="login";var g=G();O.appendChild(top());
  if(g){
@@ -519,6 +543,13 @@ function main(){
   pn.forEach(function(a){var r=h("div",null,"");r.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px";
    var sp=h("span",null,fd(a.date)+" · "+a.time+" · "+a.name);r.appendChild(sp);
    var ab=h("button","pri","✅ אשר");ab.onclick=function(){approve(a)};r.appendChild(ab);pb2.appendChild(r)});O.appendChild(pb2)}
+ if(fb&&RV.length){var rp=RV.filter(function(z){return !z.ok}),ra=RV.filter(function(z){return z.ok});
+  function rrow(v,pend){var r=h("div",null,"");r.style.cssText="margin-top:8px;border-top:1px solid var(--bd);padding-top:6px";r.appendChild(h("div",null,"★".repeat(+v.stars||5)+" "+v.name));r.appendChild(h("small",null,v.text));
+   var bt=h("div",null,"");bt.style.cssText="display:flex;gap:8px;margin-top:6px";
+   if(pend){var ok_=h("button","pri","✅ פרסם");ok_.onclick=function(){G().revOk(v.id,true)};bt.appendChild(ok_)}
+   var dl_=h("button",null,"🗑️ מחק");dl_.onclick=function(){if(confirm("למחוק את הביקורת?"))G().revDel(v.id)};bt.appendChild(dl_);r.appendChild(bt);return r}
+  if(rp.length){var rb2=h("div","ap");rb2.appendChild(h("b",null,"⭐ ביקורות ממתינות לאישור ("+rp.length+")"));rp.forEach(function(v){rb2.appendChild(rrow(v,true))});O.appendChild(rb2)}
+  if(ra.length){var rd=h("details",null,"");rd.appendChild(h("summary",null,"ביקורות מפורסמות ("+ra.length+")"));ra.forEach(function(v){rd.appendChild(rrow(v,false))});O.appendChild(rd)}}
  var nv=h("div","bar"),pv=h("button",null,"‹"),nx=h("button",null,"›");
  pv.onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);main()};nx.onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);main()};
  nv.appendChild(nx);nv.appendChild(h("b",null,MON[cur.getMonth()]+" "+cur.getFullYear()));nv.appendChild(pv);O.appendChild(nv);
@@ -586,6 +617,11 @@ var G={ok:true,ready:ready,user:function(){return cu},get live(){return live},
  setStatus:function(a,s){var b=writeBatch(fs);b.update(doc(fs,"appts",a.id),{status:s});
   b.set(doc(fs,"st",a.id),stOf(a,s));return b.commit()},
  watchSt:function(id,cb,er){return onSnapshot(doc(fs,"st",id),function(sn){cb(sn.exists()?sn.data():null)},er)},
+ revPub:function(cb){return onSnapshot(query(collection(fs,"reviews"),where("ok","==",true)),function(sn){var a=[];sn.forEach(function(d){var x=d.data();x.id=d.id;a.push(x)});cb(a)},function(){})},
+ revAll:function(cb){return onSnapshot(collection(fs,"reviews"),function(sn){var a=[];sn.forEach(function(d){var x=d.data();x.id=d.id;a.push(x)});cb(a)},function(){})},
+ revAdd:function(o){var b=writeBatch(fs);b.set(doc(collection(fs,"reviews")),{name:o.name,text:o.text,stars:o.stars,ok:false,ts:serverTimestamp()});return b.commit()},
+ revOk:function(id,v){var b=writeBatch(fs);b.update(doc(fs,"reviews",id),{ok:v});return b.commit()},
+ revDel:function(id){var b=writeBatch(fs);b.delete(doc(fs,"reviews",id));return b.commit()},
  del:function(a){var b=writeBatch(fs);(a.keys||[]).forEach(function(k){b.delete(doc(fs,"slots",k))});b.delete(doc(fs,"appts",a.id));b.delete(doc(fs,"st",a.id));return b.commit()}};
 window.GFB=G;window.dispatchEvent(new Event("gfb"));
 }catch(e){console.warn("firebase unavailable",e)}
