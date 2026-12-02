@@ -121,7 +121,7 @@ document.getElementById("tip").onclick=function(){i=(i+1)%T.length;show()}})();
 // הגדרות העסק: אפשר לשנות
 var OPEN=9, CLOSE=19, STEP=30, DAYS=14, CLOSED_DAYS=[6]; // 6 = שבת
 var HEB=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
-var db=null,owner=false,taken={},appts={},day=null,slot=null,loaded=false,svc=null,openG=-1,addons=[],where="visit"; // visit = הגעה ללקוח, home = אצלי בבית
+var db=null,owner=false,taken={},OFFD={},appts={},day=null,slot=null,loaded=false,svc=null,openG=-1,addons=[],where="visit"; // visit = הגעה ללקוח, home = אצלי בבית
 // אצלי בבית: שישי מ-13:30 עד HOME_FRI_TO, ובנוסף ימי בית מרוכזים (ללקוחות מחוץ לעיר). הוסיפו כאן תאריכים בפורמט "2026-12-14"
 var HOME_DATES=(function(){var o=[],t=new Date();for(var k=0;k<6;k++){var y=t.getFullYear(),m=t.getMonth()+k;for(var d=1;d<=31;d++){var x=new Date(y,m,d);if(x.getDate()!==d)break;var w=x.getDay();if((w===3&&d>=4&&d<=10)||(w===2&&new Date(y,m,d+7).getMonth()!==x.getMonth()))o.push(ds(x))}}return o})(),HOME_FRI_FROM=13.5,HOME_FRI_TO=16;
 function hm(x){return Math.floor(x)+":"+pad(Math.round((x%1)*60))}
@@ -155,7 +155,7 @@ var PRODUCTS=[
 ["מוס שוורצקופף סילואט","Silhouette: מוס לאחיזה חזקה, 500 מ״ל",70,9],
 ["שמפו סילבר פסטל","True Silver: שמפו לשיער בלונדיני ולנטרול גוון צהוב, 500 מ״ל",80,10],
 ["מסכת סילבר פסטל","True Silver: מסכה לשיער בלונדיני ולנטרול גוון צהוב, 500 מ״ל",120,11]];
-var cart={},showProds=false;
+var cart={},showProds=false,wlOpen=false,wlDone={};
 function cartTxt(){var l=[],t=0;PRODUCTS.forEach(function(p,i){var q=cart[i]||0;if(q){l.push(p[0]+" ×"+q);t+=q*p[2]}});return l.length?"\n🛍️ מוצרים להביא לתור: "+l.join(", ")+" (סה״כ ₪"+t+")":""}
 var ADD=["צבע שורש / הצללה","תספורת"];
 function applyAdd(){svc.name=svc.bname+(addons.length?" + "+addons.map(function(i){return ADD[i]}).join(" + "):"");svc.price=String(+svc.base+100*addons.length)}
@@ -176,7 +176,7 @@ var app=document.getElementById("app");
 function pad(n){return n<10?"0"+n:""+n}
 function ds(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function dayList(){var out=[],d=new Date(),n=0,max=where==="home"?8:DAYS;
-  while(out.length<max&&n<120){var s=ds(d),w=d.getDay(),ok=CLOSED_DAYS.indexOf(w)<0;
+  while(out.length<max&&n<120){var s=ds(d),w=d.getDay(),ok=CLOSED_DAYS.indexOf(w)<0&&!OFFD[s];
     if(ok&&where==="home")ok=(isHomeDate(s)||(w===5&&!!svc&&(svc.id==="0-2"||svc.id==="0-3")));else if(ok&&isHomeDate(s))ok=false;
     if(ok)out.push(new Date(d));d.setDate(d.getDate()+1);n++}
   return out}
@@ -188,7 +188,8 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 function render(){var kv={};["nm","ph","ad","fl","dd","bc"].forEach(function(i){var e=document.getElementById(i);if(e)kv[i]=e.value});render0();for(var i in kv){var e=document.getElementById(i);if(e)e.value=kv[i]}}
 function render0(){
   app.textContent="";
-  var days=dayList();if(!day||!days.some(function(d){return ds(d)===day}))day=ds(days[0]);
+  var days=dayList();if(!days.length){app.appendChild(el("p","mut","אין כרגע ימים פנויים לקבלה. אפשר לפנות לגל בוואטסאפ."));return}
+  if(!day||!days.some(function(d){return ds(d)===day}))day=ds(days[0]);
   app.appendChild(el("h2",null,"היכן התור?"));
   var wr=el("div","where");
   [["visit","🚗","מגיע אליכם ביבנה","רק ביבנה, בבית הלקוח/ה"],["home","🏠","אצלי בבית ביבנה","בימים מרוכזים בחודש ובשישי מ־"+hm(HOME_FRI_FROM)]].forEach(function(o){
@@ -238,6 +239,17 @@ function render0(){
     var ks=svc?keysFor(t,svc.dur):[k],st=+t.slice(0,2)*60+ +t.slice(3),dw=new Date(day+"T00:00:00").getDay(),endOk=!svc||((svc.id.charAt(0)==="3"&&dw!==0&&dw!==5)?st<=900:st+svc.dur<=closeFor(day)*60); // גוונים: התחלה עד 15:00
     b.disabled=!endOk||past||ks.some(function(x){return taken[x]});b.onclick=function(){slot=t;render()};sr.appendChild(b)});
   app.appendChild(sr);
+  if(window.GFB&&GFB.ok){var wb=el("div","wl");
+   if(wlDone[day]){wb.appendChild(el("p","mut","✅ נרשמתם לרשימת המתנה ליום הזה. אם תתפנה שעה, גל יחזור אליכם בוואטסאפ."))}
+   else{var wt=el("button","wlb",wlOpen?"סגירה":"📋 לא מצאתם שעה מתאימה? הצטרפו לרשימת המתנה");wt.type="button";wt.onclick=function(){var y=window.scrollY;wlOpen=!wlOpen;render();window.scrollTo(0,y)};wb.appendChild(wt);
+    if(wlOpen){var wf=el("div","wlf"),wn=el("input"),wp=el("input"),wq=el("input"),wm=el("small","mut",""),sb=el("button","go","הצטרפות לרשימת המתנה");
+     wn.placeholder="שם מלא";wn.id="wln";wp.placeholder="טלפון";wp.type="tel";wp.id="wlp";wq.placeholder="שעות מועדפות (לא חובה)";wq.id="wlq";wq.maxLength=100;
+     try{wn.value=localStorage.getItem("g_nm")||"";wp.value=localStorage.getItem("g_ph")||""}catch(e){}
+     sb.type="button";sb.onclick=function(){var nm=wn.value.trim(),ph=wp.value.replace(/\D/g,""),nt=wq.value.trim(),dy=day;if(!nm||ph.length<9){wm.textContent="נא למלא שם וטלפון תקין";return}
+      sb.disabled=true;wm.textContent="שולח…";GFB.wlAdd({name:nm.slice(0,60),phone:ph.slice(0,20),date:dy,note:nt.slice(0,100)}).then(function(){wlDone[dy]=1;wlOpen=false;try{localStorage.setItem("g_nm",nm);localStorage.setItem("g_ph",ph)}catch(e){}
+       try{fetch("https://ntfy.sh/galfarage-5ab5a306c4d3adc4",{method:"POST",body:"📋 נוספו לרשימת המתנה ל־"+dy.split("-").reverse().slice(0,2).join("/"),keepalive:true}).catch(function(){})}catch(e){}render()}).catch(function(){wm.textContent="לא הצלחנו לשלוח, נסו שוב";sb.disabled=false})};
+     wf.appendChild(wn);wf.appendChild(wp);wf.appendChild(wq);wf.appendChild(sb);wf.appendChild(wm);wb.appendChild(wf)}}
+   app.appendChild(wb)}
   var nq=0;PRODUCTS.forEach(function(p,i){nq+=cart[i]||0});
   var th=el("button","pt"+(showProds?" open":""));th.type="button";th.appendChild(el("span",null,"🛍️ מוצרים לרכישה (לא חובה)"));if(nq)th.appendChild(el("small",null,nq+" נבחרו"));th.appendChild(el("i",null,showProds?"−":"+"));
   th.onclick=function(){var y=window.scrollY;showProds=!showProds;render();window.scrollTo(0,y)};app.appendChild(th);
@@ -413,7 +425,7 @@ new MutationObserver(ap).observe(document.getElementById("app"),{childList:true}
 #admo .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #admo p.m{color:var(--mut);margin:4px 0}
 #admo .bd{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;margin-top:4px}
-#admo .bd.p{border:1px solid var(--ac);color:var(--ac)}#admo .bd.o{background:var(--ac);color:var(--acfg)}
+#admo .bd.c{border:1px solid var(--bd);color:var(--mut);text-decoration:line-through}#admo .bd.p{border:1px solid var(--ac);color:var(--ac)}#admo .bd.o{background:var(--ac);color:var(--acfg)}
 #my{margin:8px 16px;padding:10px 14px;border:1px solid var(--ac);box-shadow:0 0 0 1px var(--ac);border-radius:14px;background:var(--card)}
 #my h2{font-size:15px;margin:0 0 4px;color:var(--ac)}
 #my .r{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
@@ -434,6 +446,7 @@ new MutationObserver(ap).observe(document.getElementById("app"),{childList:true}
 #my .mn{position:absolute;left:0;top:100%;z-index:5;min-width:230px;background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 #my .mn[hidden]{display:none}
 #my .mn a,#my .mn button{display:block;width:100%;text-align:right;background:none;border:0;color:var(--fg);padding:11px 10px;font-size:14px;font-family:inherit;text-decoration:none;border-radius:8px;cursor:pointer}
+.wl{margin:10px 0}.wlb{display:block;width:100%;background:none;border:1px dashed var(--bd);color:var(--mut);border-radius:12px;padding:10px;font-size:14px;font-family:inherit;cursor:pointer}.wlf{display:grid;gap:8px;margin-top:8px}.wlf input{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--bd);color:var(--fg);border-radius:10px;padding:10px;font-family:inherit;font-size:15px}
 .again{display:block;width:100%;margin:10px 0;background:var(--card);border:1px dashed var(--ac);color:var(--ac);border-radius:12px;padding:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
 #admb{display:block;margin:6px auto 20px 6px;background:none;border:0;color:var(--mut);opacity:.18;font-size:11px;line-height:1;padding:6px;cursor:pointer}
 </style>
@@ -443,7 +456,7 @@ new MutationObserver(ap).observe(document.getElementById("app"),{childList:true}
 <script>
 (function(){
 var K="gal_appts_v1",PK="gal_admin_pw",EK="gal_admin_email",O=document.getElementById("admo"),HEB=["א","ב","ג","ד","ה","ו","ש"],MON=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
-var RV=[],A=[],cur=new Date(),sel=null,editId=null,paste="",fb=false,view="main";cur.setDate(1);
+var WL=[],RV=[],A=[],cur=new Date(),sel=null,editId=null,paste="",fb=false,view="main";cur.setDate(1);
 function G(){return window.GFB&&window.GFB.ok?window.GFB:null}
 function ld(){if(fb)return;try{A=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){A=[]}}
 function sv(){if(fb)return;try{localStorage.setItem(K,JSON.stringify(A))}catch(e){alert("לא ניתן לשמור בדפדפן הזה")}}
@@ -468,7 +481,8 @@ function approve(a){
  a.status="approved";sv();main()}
 function top(back){var x=h("button",null,back?"→ חזרה":"✕ סגירה");x.onclick=back?main:function(){O.hidden=true};return x}
 function msgView(t){view="msg";O.textContent="";O.appendChild(top());O.appendChild(h("p","m",t))}
-function startFb(){fb=true;var g=G();try{g.revAll(function(l){RV=l;if(view==="main"&&!O.hidden)main()})}catch(e){}g.watchAppts(function(l){A=l;if(view==="main"&&!O.hidden)main()},function(){fb=false;msgView("אין הרשאה לקרוא את התורים. בדוק שנכנסת עם האימייל של המנהל ושכללי האבטחה הוגדרו.")});main()}
+window.addEventListener("offchg",function(){if(fb&&view==="main"&&!O.hidden)main()});
+function startFb(){fb=true;var g=G();try{g.wlAll(function(l){WL=l;if(view==="main"&&!O.hidden)main()})}catch(e){}try{g.revAll(function(l){RV=l;if(view==="main"&&!O.hidden)main()})}catch(e){}g.watchAppts(function(l){A=l;if(view==="main"&&!O.hidden)main()},function(){fb=false;msgView("אין הרשאה לקרוא את התורים. בדוק שנכנסת עם האימייל של המנהל ושכללי האבטחה הוגדרו.")});main()}
 function login(){
  O.textContent="";view="login";var g=G();O.appendChild(top());
  if(g){
@@ -508,6 +522,12 @@ function parse(t){var o={},L=t.split("\n").map(function(s){return s.trim()}).fil
 function saveAppt(o,old,ok,fail){
  if(fb){G().save(old,o).then(ok).catch(function(e){fail(e&&e.code==="permission-denied"?"השעה תפוסה, או שאין הרשאה":"שגיאה בשמירה")});return}
  if(old)A=A.map(function(z){return z.id===old.id?o:z});else A.push(o);sv();ok()}
+function cancelAppt(a,ok){
+ if(fb){G().cancel(a).then(ok).catch(function(){alert("הביטול נכשל")});return}
+ A=A.map(function(z){return z.id===a.id?Object.assign({},z,{status:"cancelled",keys:[]}):z});sv();ok()}
+function waCancel(a){var n=waNum(a);if(!n)return null;var base=location.href.split("?")[0].split("#")[0];
+ var txt="היי "+a.name+", התור שלך אצל גל פרג׳ בתאריך "+fd(a.date)+" בשעה "+a.time+" בוטל.\nאשמח לתאם איתך מועד חדש 🙏\nאפשר לקבוע כאן: "+base;
+ return "https://wa.me/"+n+"?text="+encodeURIComponent(txt)}
 function delAppt(a,ok){
  if(fb){G().del(a).then(ok).catch(function(){alert("המחיקה נכשלה")});return}
  A=A.filter(function(z){return z.id!==a.id});sv();ok()}
@@ -534,7 +554,7 @@ function main(){
  if(fb){var so=h("button",null,"יציאה");so.onclick=function(){G().signOut();fb=false;O.hidden=true};tp.appendChild(so)}
  var ad=h("button","pri","➕ הוספת תור");ad.onclick=function(){editId=null;form({date:sel||ds(new Date())})};tp.appendChild(ad);O.appendChild(tp);
  O.appendChild(h("h2",null,"יומן תורים"));
- var tmw=new Date();tmw.setDate(tmw.getDate()+1);var ts=ds(tmw),tl=A.filter(function(z){return z.date===ts}).sort(function(a,b){return a.time<b.time?-1:1});
+ var tmw=new Date();tmw.setDate(tmw.getDate()+1);var ts=ds(tmw),tl=A.filter(function(z){return z.date===ts&&z.status!=="cancelled"}).sort(function(a,b){return a.time<b.time?-1:1});
  if(tl.length){var tb=h("div","ap");tb.appendChild(h("b",null,"🔔 תזכורות למחר ("+tl.length+")"));
   tl.forEach(function(a){var u=waUrl(a),r=h("div",null,"");r.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px";r.appendChild(h("span",null,a.time+" · "+a.name));
    if(u){var l=h("a",null,"📲 שלח תזכורת");l.href=u;l.target="_blank";l.rel="noopener noreferrer";l.style.cssText="background:var(--ac);color:var(--acfg);padding:7px 12px;border-radius:10px;font-weight:700;text-decoration:none;white-space:nowrap";r.appendChild(l)}else r.appendChild(h("small",null,"אין טלפון"));tb.appendChild(r)});O.appendChild(tb)}
@@ -550,23 +570,31 @@ function main(){
    var dl_=h("button",null,"🗑️ מחק");dl_.onclick=function(){if(confirm("למחוק את הביקורת?"))G().revDel(v.id)};bt.appendChild(dl_);r.appendChild(bt);return r}
   if(rp.length){var rb2=h("div","ap");rb2.appendChild(h("b",null,"⭐ ביקורות ממתינות לאישור ("+rp.length+")"));rp.forEach(function(v){rb2.appendChild(rrow(v,true))});O.appendChild(rb2)}
   if(ra.length){var rd=h("details",null,"");rd.appendChild(h("summary",null,"ביקורות מפורסמות ("+ra.length+")"));ra.forEach(function(v){rd.appendChild(rrow(v,false))});O.appendChild(rd)}}
+ var wfl=WL.filter(function(z){return z.date>=ds(new Date())}).sort(function(a,b){return a.date<b.date?-1:1});
+ if(fb&&wfl.length){var wbx=h("div","ap");wbx.appendChild(h("b",null,"📋 רשימת המתנה ("+wfl.length+")"));
+  wfl.forEach(function(w){var r=h("div",null,"");r.style.cssText="margin-top:8px;border-top:1px solid var(--bd);padding-top:6px";r.appendChild(h("div",null,fd(w.date)+" · "+w.name));if(w.note)r.appendChild(h("small",null,w.note));
+   var bt=h("div",null,"");bt.style.cssText="display:flex;gap:8px;margin-top:6px";var wnum=waNum(w);
+   if(wnum){var wl_=h("a",null,"📲 וואטסאפ");wl_.href="https://wa.me/"+wnum+"?text="+encodeURIComponent("היי "+w.name+", התפנתה שעה אצל גל פרג׳ בתאריך "+fd(w.date)+". מתאים לך? 🙏");wl_.target="_blank";wl_.rel="noopener noreferrer";wl_.style.cssText="background:var(--ac);color:var(--acfg);padding:7px 12px;border-radius:10px;font-weight:700;text-decoration:none";bt.appendChild(wl_)}
+   var wd_=h("button",null,"🗑️ הסר");wd_.onclick=function(){G().wlDel(w.id)};bt.appendChild(wd_);r.appendChild(bt);wbx.appendChild(r)});O.appendChild(wbx)}
  var nv=h("div","bar"),pv=h("button",null,"‹"),nx=h("button",null,"›");
  pv.onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);main()};nx.onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);main()};
  nv.appendChild(nx);nv.appendChild(h("b",null,MON[cur.getMonth()]+" "+cur.getFullYear()));nv.appendChild(pv);O.appendChild(nv);
  var g=h("div","cal");HEB.forEach(function(w){g.appendChild(h("b",null,w))});
  var first=cur.getDay(),days=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(),td=ds(new Date());
  for(var i=0;i<first;i++)g.appendChild(h("div"));
- for(var d=1;d<=days;d++){(function(d){var s=cur.getFullYear()+"-"+p2(cur.getMonth()+1)+"-"+p2(d),n=A.filter(function(z){return z.date===s}).length;
-  var c=h("button","cd"+(s===td?" t":"")+(s===sel?" s":""),String(d));if(n)c.appendChild(h("i",null,n+" תורים"));
+ for(var d=1;d<=days;d++){(function(d){var s=cur.getFullYear()+"-"+p2(cur.getMonth()+1)+"-"+p2(d),n=A.filter(function(z){return z.date===s&&z.status!=="cancelled"}).length;
+  var c=h("button","cd"+(s===td?" t":"")+(s===sel?" s":""),String(d));if(n)c.appendChild(h("i",null,n+" תורים"));if(OFFD[s])c.appendChild(h("i",null,"🚫 חסום"));
   c.onclick=function(){sel=s;main()};g.appendChild(c)})(d)}
  O.appendChild(g);
+ if(sel&&fb){var off=!!OFFD[sel],bo=h("button",off?"pri":null,off?"✅ פתיחת היום לקבלה":"🚫 חסימת היום (אין קבלה)");bo.style.margin="8px 0";
+  bo.onclick=function(){var cnt=A.filter(function(z){return z.date===sel&&z.status!=="cancelled"}).length;if(!off&&cnt&&!confirm("ביום הזה יש "+cnt+" תורים קיימים. החסימה לא מבטלת אותם, רק מונעת תורים חדשים. להמשיך?"))return;G().setOff(sel,!off).catch(function(){alert("הפעולה נכשלה")})};O.appendChild(bo)}
  var list=sel?A.filter(function(z){return z.date===sel}):A.filter(function(z){return z.date>=td});
  list.sort(function(a,b){return(a.date+a.time)<(b.date+b.time)?-1:1});
  O.appendChild(h("h2",null,sel?"תורים ב־"+fd(sel):"התורים הקרובים"));
  if(sel){var al=h("button",null,"הצג את כל הקרובים");al.onclick=function(){sel=null;main()};O.appendChild(al)}
  if(!list.length)O.appendChild(h("p","m","אין תורים"));
  list.forEach(function(a){var c=h("div","ap");c.appendChild(h("b",null,(sel?"":fd(a.date)+" · ")+a.time+" · "+a.name));
-  c.appendChild(h("span","bd "+(a.status==="pending"?"p":"o"),a.status==="pending"?"⏳ ממתין לאישור":"✅ מאושר"));
+  var cx=a.status==="cancelled";c.appendChild(h("span","bd "+(cx?"c":a.status==="pending"?"p":"o"),cx?"❌ בוטל":a.status==="pending"?"⏳ ממתין לאישור":"✅ מאושר"));
   if(a.phone){var t=h("small",null,"");var l=h("a",null,a.phone);l.href="tel:"+a.phone;l.style.color="var(--ac)";t.appendChild(l);c.appendChild(t)}
   var sd=a.svc?a.svc+(a.price?" · ₪"+a.price:""):"";if(sd)c.appendChild(h("small",null,sd));
   var pl=a.place||[a.addr,a.code?"קוד "+a.code:""].filter(Boolean).join(" · ")||(a.where==="home"?"אצלי בבית":"");
@@ -576,9 +604,10 @@ function main(){
   if(a.note)c.appendChild(h("small",null,"📝 "+a.note));
   var r=h("div","ab"),e=h("button",null,"עריכה / הזזה"),dl=h("button",null,"מחיקה");
   e.onclick=function(){editId=a.id;form(Object.assign({place:pl},a))};dl.onclick=function(){if(confirm("למחוק את התור של "+a.name+"?")){delAppt(a,main)}};
+  if(cx){var cu=waCancel(a);if(cu){var cb_=h("a",null,"📲 הודעת ביטול");cb_.href=cu;cb_.target="_blank";cb_.rel="noopener noreferrer";cb_.style.cssText="background:var(--ac);color:var(--acfg);padding:9px 12px;border-radius:10px;font-weight:700;text-decoration:none";r.appendChild(cb_)}r.appendChild(dl);c.appendChild(r);O.appendChild(c);return}
   if(a.status==="pending"){var ap_=h("button","pri","✅ אשר תור");ap_.onclick=function(){approve(a)};r.appendChild(ap_)}
   else{var ou=waOk(a);if(ou){var ob=h("a",null,"📲 שלח אישור");ob.href=ou;ob.target="_blank";ob.rel="noopener noreferrer";ob.style.cssText="background:var(--ac);color:var(--acfg);padding:9px 12px;border-radius:10px;font-weight:700;text-decoration:none";r.appendChild(ob)}}
-  r.appendChild(e);r.appendChild(dl);var wu=waUrl(a);if(wu){var rb=h("a",null,"📲 תזכורת");rb.href=wu;rb.target="_blank";rb.rel="noopener noreferrer";rb.style.cssText="border:1px solid var(--ac);color:var(--ac);padding:9px 12px;border-radius:10px;text-decoration:none";r.appendChild(rb)}c.appendChild(r);O.appendChild(c)});
+  var cn=h("button",null,"❌ ביטול");cn.onclick=function(){if(confirm("לבטל את התור של "+a.name+"? השעה תתפנה והלקוחה תראה שהתור בוטל.")){cancelAppt(a,main)}};r.appendChild(e);r.appendChild(cn);r.appendChild(dl);var wu=waUrl(a);if(wu){var rb=h("a",null,"📲 תזכורת");rb.href=wu;rb.target="_blank";rb.rel="noopener noreferrer";rb.style.cssText="border:1px solid var(--ac);color:var(--ac);padding:9px 12px;border-radius:10px;text-decoration:none";r.appendChild(rb)}c.appendChild(r);O.appendChild(c)});
  if(fb){O.appendChild(h("p","m","התורים נשמרים בענן ומסונכרנים בין כל המכשירים."));return}
  O.appendChild(h("h2",null,"גיבוי"));O.appendChild(h("p","m","התורים נשמרים רק בדפדפן הזה. מומלץ לגבות מדי פעם."));
  var bk=h("button",null,"⬇ הורדת גיבוי"),rs=h("button",null,"⬆ שחזור מגיבוי"),fi=h("input");fi.type="file";fi.accept=".json";fi.hidden=true;
@@ -617,6 +646,12 @@ var G={ok:true,ready:ready,user:function(){return cu},get live(){return live},
  setStatus:function(a,s){var b=writeBatch(fs);b.update(doc(fs,"appts",a.id),{status:s});
   b.set(doc(fs,"st",a.id),stOf(a,s));return b.commit()},
  watchSt:function(id,cb,er){return onSnapshot(doc(fs,"st",id),function(sn){cb(sn.exists()?sn.data():null)},er)},
+ cancel:function(a){var b=writeBatch(fs);(a.keys||[]).forEach(function(k){b.delete(doc(fs,"slots",k))});b.update(doc(fs,"appts",a.id),{status:"cancelled",keys:[]});b.set(doc(fs,"st",a.id),stOf(a,"cancelled"));return b.commit()},
+ watchOff:function(cb){return onSnapshot(collection(fs,"off"),function(sn){var m={};sn.forEach(function(d){m[d.id]=1});cb(m)},function(){})},
+ setOff:function(d,on){var b=writeBatch(fs);if(on)b.set(doc(fs,"off",d),{ok:true});else b.delete(doc(fs,"off",d));return b.commit()},
+ wlAdd:function(o){var b=writeBatch(fs);b.set(doc(collection(fs,"wl")),{name:o.name,phone:o.phone,date:o.date,note:o.note||"",ts:serverTimestamp()});return b.commit()},
+ wlAll:function(cb){return onSnapshot(collection(fs,"wl"),function(sn){var a=[];sn.forEach(function(d){var x=d.data();x.id=d.id;a.push(x)});cb(a)},function(){})},
+ wlDel:function(id){var b=writeBatch(fs);b.delete(doc(fs,"wl",id));return b.commit()},
  revPub:function(cb){return onSnapshot(query(collection(fs,"reviews"),where("ok","==",true)),function(sn){var a=[];sn.forEach(function(d){var x=d.data();x.id=d.id;a.push(x)});cb(a)},function(){})},
  revAll:function(cb){return onSnapshot(collection(fs,"reviews"),function(sn){var a=[];sn.forEach(function(d){var x=d.data();x.id=d.id;a.push(x)});cb(a)},function(){})},
  revAdd:function(o){var b=writeBatch(fs);b.set(doc(collection(fs,"reviews")),{name:o.name,text:o.text,stars:o.stars,ok:false,ts:serverTimestamp()});return b.commit()},
@@ -653,14 +688,14 @@ function draw(){
   var r=el("div","r"),c=el("div");
   if(d===0){c.appendChild(el("b",null,"התור לא נמצא"));c.appendChild(el("span",null,"ייתכן שהתור בוטל או שונה. לשאלות אפשר לפנות לגל בוואטסאפ."))}
   else{if(d.date<t)return;c.appendChild(el("b",null,fd(d.date)+" · "+d.time));if(d.svc)c.appendChild(el("span",null,d.svc));
-   c.appendChild(el("span",d.status==="approved"?"ok":null,d.status==="approved"?"✅ התור אושר. מחכים לך!":"⏳ ממתין לאישור של גל. כאן יופיע עדכון ברגע שהתור יאושר."));
+   c.appendChild(el("span",d.status==="approved"?"ok":null,d.status==="approved"?"✅ התור אושר. מחכים לך!":d.status==="cancelled"?"❌ התור בוטל. אפשר לקבוע תור חדש בכל עת.":"⏳ ממתין לאישור של גל. כאן יופיע עדכון ברגע שהתור יאושר."));
    if(d.status==="approved"){if(d.price)c.appendChild(el("span",null,"💰 ₪"+d.price));if(d.place)c.appendChild(el("span",null,"📍 "+d.place));if(d.prods)c.appendChild(el("span",null,"🛍️ "+d.prods))}}
   var mw=el("div","mw"),x=el("button","x","⋯"),mn=el("div","mn");x.type="button";x.setAttribute("aria-label","אפשרויות התור");x.setAttribute("aria-haspopup","true");mn.hidden=true;
-  if(d&&d!==0){var ch=el("a",null,"🔄 בקשה לשינוי או ביטול התור"),dd=d.date.split("-").reverse().slice(0,2).join("/");
+  if(d&&d!==0&&d.status!=="cancelled"){var ch=el("a",null,"🔄 בקשה לשינוי או ביטול התור"),dd=d.date.split("-").reverse().slice(0,2).join("/");
    ch.href="https://wa.me/972549713914?text="+encodeURIComponent("שלום גל, אשמח לשנות את התור שלי מיום "+fd(d.date)+" בשעה "+d.time+(d.svc?" ("+d.svc+")":"")+". אפשר לתאם יום או שעה אחרים?");ch.target="_blank";ch.rel="noopener noreferrer";
    ch.onclick=function(){mn.hidden=true;try{fetch("https://ntfy.sh/galfarage-5ab5a306c4d3adc4",{method:"POST",body:"🔄 לקוחה מבקשת לשנות תור ב־"+dd+" בשעה "+d.time,keepalive:true}).catch(function(){})}catch(e){}};mn.appendChild(ch)}
   var rm=el("button",null,"🗑️ הסרה מהרשימה");rm.type="button";
-  rm.onclick=function(){ids=ids.filter(function(i){return i!==id});sv();if(W[id]){try{W[id]()}catch(e){}delete W[id]}delete S[id];draw()};if(d===0)mn.appendChild(rm);
+  rm.onclick=function(){ids=ids.filter(function(i){return i!==id});sv();if(W[id]){try{W[id]()}catch(e){}delete W[id]}delete S[id];draw()};if(d===0||(d&&d.status==="cancelled"))mn.appendChild(rm);
   x.onclick=function(ev){ev.stopPropagation();var open=mn.hidden;shut();mn.hidden=!open;x.setAttribute("aria-expanded",String(open))};
   mw.appendChild(x);mw.appendChild(mn);
   r.appendChild(c);r.appendChild(mw);if(!n)box.appendChild(el("h2",null,"התור שלי"));box.appendChild(r);n++});
@@ -673,6 +708,7 @@ window.addEventListener("gfb",watch);if(window.GFB)watch();
 })();
 </script>
 <script>
+window.addEventListener("gfb",function(){try{GFB.watchOff(function(m){var a=Object.keys(m).sort().join(),b=Object.keys(OFFD).sort().join();OFFD=m;if(a!==b){if(day&&OFFD[day]){day=null;slot=null}var y=window.scrollY;render();window.scrollTo(0,y);window.dispatchEvent(new Event("offchg"))}})}catch(e){}});
 window.addEventListener("gfb",function(){try{GFB.watchSlots(function(m){var a=Object.keys(m).sort().join(),b=Object.keys(taken).sort().join();taken=m;if(a!==b){var y=window.scrollY;render();window.scrollTo(0,y)}})}catch(e){}});
 </script>
 </body></html>
