@@ -18,7 +18,7 @@ h1{font-size:24px;margin:0 0 4px}
 .sub{color:var(--mut);margin:0 0 20px}
 h2{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:600}
 .days,.slots{display:flex;gap:8px;flex-wrap:wrap}
-.days{flex-wrap:wrap;padding-bottom:6px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px;direction:rtl}.calh{text-align:center;font-size:12px;color:var(--mut,#9a9285);padding:2px 0}.cald{aspect-ratio:1;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;font-family:inherit;font-size:15px;cursor:pointer;padding:0}.cald.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}.cald.off{opacity:.25;border-color:transparent;background:transparent;cursor:default}.calx{aspect-ratio:1}.ext{margin:14px 0;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}.ext>b{display:block;margin-bottom:4px}.cald{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:1px;line-height:1.1}.cald small{font-size:9px;opacity:.75;font-weight:400}.mtabs{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.mt{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px;padding:7px 16px;font-family:inherit;font-size:14px;cursor:pointer}.mt.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}
+.days{flex-wrap:wrap;padding-bottom:6px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px;direction:rtl}.calh{text-align:center;font-size:12px;color:var(--mut,#9a9285);padding:2px 0}.cald{aspect-ratio:1;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;font-family:inherit;font-size:15px;cursor:pointer;padding:0}.cald.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}.cald.off{opacity:.25;border-color:transparent;background:transparent;cursor:default}.calx{aspect-ratio:1}.ext{margin:14px 0;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}.ext>b{display:block;margin-bottom:4px}.xs{margin:12px 0;padding:10px 12px;border:1px solid var(--ac);border-radius:12px;font-size:15px}.xr{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.xt{border-top:1px solid var(--bd);margin-top:4px;padding-top:8px;font-size:17px;font-weight:700}.cald{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:1px;line-height:1.1}.cald small{font-size:9px;opacity:.75;font-weight:400}.mtabs{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.mt{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px;padding:7px 16px;font-family:inherit;font-size:14px;cursor:pointer}.mt.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}
 button{font:inherit;color:inherit;cursor:pointer}
 .day,.slot{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 12px;text-align:center}
 .day{min-width:64px;flex:0 0 auto}.day small{display:block;color:var(--mut)}
@@ -204,7 +204,8 @@ function cartTxt(){var l=[],t=0;PRODUCTS.forEach(function(p,i){var q=cart[i]||0;
 var ADD=["צבע שורש / הצללה","תספורת"];
 var EXTS={"2-0":1,"2-1":1},EO=[{n:"פן",sid:"1-0",lo:80,hi:120},{n:"תספורת",sid:"0-0",lo:120,hi:120}],DN=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 function kk(dy,t,d){var s0=+t.slice(0,2)*60+ +t.slice(3),o=[];for(var x=s0;x<s0+d;x+=15)o.push(dy+"_"+pad(Math.floor(x/60))+pad(x%60));return o}
-function extSet(e){var o=EO.filter(function(x){return e.sel.indexOf(x.n)>=0});e.n=o.map(function(x){return x.n}).join(" + ");e.d=30*o.length;var lo=0,hi=0;o.forEach(function(x){lo+=x.lo;hi+=x.hi});e.p=lo===hi?String(lo):lo+"–"+hi;e.sid=o.length&&o[0].sid||"1-0"}
+function LTR(t){return"\u2066"+t+"\u2069"}
+function extSet(e){var o=EO.filter(function(x){return e.sel.indexOf(x.n)>=0});e.n=o.map(function(x){return x.n}).join(" + ");e.d=30*o.length;var lo=0,hi=0;o.forEach(function(x){lo+=x.lo;hi+=x.hi});e.p=lo===hi?String(lo):lo+"–"+hi;e.lo=lo;e.hi=hi;e.sid=o.length&&o[0].sid||"1-0"}
 function withS(sv,f){var s0=svc;svc=sv;try{return f()}finally{svc=s0}}
 function calGrid(par,mon,avl,sel,pick){var dr=el("div","cal");["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"].forEach(function(n){dr.appendChild(el("div","calh",n))});
   var y0=+mon.slice(0,4),m0=+mon.slice(5)-1,f0=new Date(y0,m0,1).getDay(),nd=new Date(y0,m0+1,0).getDate();
@@ -316,9 +317,11 @@ function render0(){
    app.appendChild(wb)}
   if(svc&&EXTS[svc.id]){var eb=el("div","ext");eb.appendChild(el("b",null,"💇‍♀️ תרצי להוסיף גם פן או תספורת?"));
    eb.appendChild(el("p","mut","זה תור נפרד אחרי שהצבע מוכן (פן או תספורת חצי שעה, שניהם יחד שעה): אפשר באותו יום אחרי זמן הצבע או ביום אחר."));
-   var eo=el("div","adds");EO.forEach(function(o){var on=ext&&ext.sel.indexOf(o.n)>=0,b=el("button","add"+(on?" on":""),(on?"✓ ":"+ ")+o.n+" ₪"+(o.lo===o.hi?o.lo:o.lo+"–"+o.hi)+" · חצי שעה");b.type="button";
+   var eo=el("div","adds");EO.forEach(function(o){var on=ext&&ext.sel.indexOf(o.n)>=0,b=el("button","add"+(on?" on":""),(on?"✓ ":"+ ")+o.n+" "+LTR("₪"+(o.lo===o.hi?o.lo:o.lo+"–"+o.hi))+" · חצי שעה");b.type="button";
     b.onclick=function(){var y=window.scrollY;if(!ext)ext={sel:[],day:null,slot:null,mon:null};var i=ext.sel.indexOf(o.n);if(i>=0)ext.sel.splice(i,1);else ext.sel.push(o.n);if(!ext.sel.length)ext=null;else{extSet(ext);ext.slot=null}render();window.scrollTo(0,y)};eo.appendChild(b)});eb.appendChild(eo);
-   if(ext)eb.appendChild(el("p","mut","משך התוספת: "+(ext.d===30?"חצי שעה":"שעה")+" · ₪"+ext.p));
+   if(ext){var xb=el("div","xs");xb.setAttribute("role","status");var bp=parseInt(String(svc.price),10)||0,tl=bp+ext.lo,th2=bp+ext.hi;
+    [["🎨 "+svc.bname,"₪"+bp],["➕ תוספת: "+ext.n+" ("+(ext.d===30?"חצי שעה":"שעה")+")","₪"+ext.p]].forEach(function(r){var d=el("div","xr");d.appendChild(el("span",null,r[0]));d.appendChild(el("b",null,LTR(r[1])));xb.appendChild(d)});
+    var tt=el("div","xr xt");tt.appendChild(el("span",null,"סה״כ כולל הצבע"));tt.appendChild(el("b",null,LTR("₪"+(tl===th2?tl:tl+"–"+th2))));xb.appendChild(tt);eb.appendChild(xb)}
    if(ext){
     if(!day||!slot)eb.appendChild(el("p","mut","בחרו קודם יום ושעה לצבע למעלה, ואז אפשר לבחור את ה"+ext.n+"."));
     else{var emin=+slot.slice(0,2)*60+ +slot.slice(3)+({"2-0":90,"2-1":90}[svc.id]||svc.dur||30),es={id:ext.sid,dur:ext.d};
