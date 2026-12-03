@@ -219,13 +219,18 @@ function keysFor(t,d){var s=+t.slice(0,2)*60+ +t.slice(3),o=[];for(var x=s;x<s+d
 var app=document.getElementById("app");
 function pad(n){return n<10?"0"+n:""+n}
 function ds(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+var _HF=null;try{_HF=new Intl.DateTimeFormat("en-u-ca-hebrew-nu-latn",{day:"numeric",month:"long"})}catch(e){}
+function hebKey(d){if(!_HF)return"";try{var m="",n="";_HF.formatToParts(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12)).forEach(function(p){if(p.type==="month")m=p.value;if(p.type==="day")n=p.value});return m.replace(/\s.*/,"")+" "+n}catch(e){return""}}
+var HOLI={"Tishri 1":1,"Tishri 2":1,"Tishri 10":1,"Tishri 15":1,"Tishri 22":1,"Nisan 15":1,"Nisan 21":1,"Sivan 6":1},EREV={"Elul 29":1,"Tishri 9":1,"Tishri 14":1,"Nisan 14":1,"Nisan 20":1,"Sivan 5":1};
+function isHoliday(d){return !!HOLI[hebKey(d)]}
+function isErev(sd){var p=sd.split("-");return !!EREV[hebKey(new Date(+p[0],+p[1]-1,+p[2]))]}
 function dayList(){var out=[],d=new Date(),n=0,max=999;
-  while(out.length<max&&n<92){var s=ds(d),w=d.getDay(),ok=CLOSED_DAYS.indexOf(w)<0&&!OFFD[s];
-    if(ok&&where==="home")ok=(isHomeDate(s)||(w===5&&!!svc&&(svc.id==="0-2"||svc.id==="0-3")));else if(ok&&isHomeDate(s))ok=false;
+  while(out.length<max&&n<92){var s=ds(d),w=d.getDay(),ok=CLOSED_DAYS.indexOf(w)<0&&!OFFD[s]&&!isHoliday(d);
+    if(ok&&where==="home")ok=(isHomeDate(s)||(w===5&&!!svc&&svc.dur<=(HOME_FRI_TO-HOME_FRI_FROM)*60));else if(ok&&isHomeDate(s))ok=false;
     if(ok)out.push(new Date(d));d.setDate(d.getDate()+1);n++}
   return out}
 function isSun(){return new Date(day+"T00:00:00").getDay()===0}
-function closeFor(d){var w=new Date(d+"T00:00:00").getDay();if(w===5&&where==="home"&&!isHomeDate(d))return HOME_FRI_TO;return w===0?17:w===5?13.5:CLOSE}
+function closeFor(d){var w=new Date(d+"T00:00:00").getDay();if(w===5&&where==="home"&&!isHomeDate(d))return HOME_FRI_TO;var c=w===0?17:w===5?13.5:CLOSE;if(isErev(d))c=Math.min(c,13.5);return c}
 function openFor(d){var w=new Date(d+"T00:00:00").getDay();return(where==="home"&&w===5&&!isHomeDate(d))?HOME_FRI_FROM:OPEN} // יום ראשון עד 17:00
 function times(){var o=[];for(var m=openFor(day)*60;m<closeFor(day)*60;m+=(svc&&svc.dur<30?15:STEP))o.push(pad(Math.floor(m/60))+":"+pad(m%60));return o}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -268,7 +273,7 @@ function render0(){
       b.onclick=function(){var y=window.scrollY,k=addons.indexOf(i);if(k>=0)addons.splice(k,1);else addons.push(i);applyAdd();render();window.scrollTo(0,y)};ar.appendChild(b)});
     app.appendChild(ar)}
   app.appendChild(el("h2",null,"יום"));
-  if(where==="home"&&svc&&svc.id!=="0-2"&&svc.id!=="0-3")app.appendChild(el("p","mut","בימי שישי אצלי בבית מקבלים רק תספורת גבר / ילד (כולל ילד עד גיל 5). לשאר השירותים אפשר לבחור בימים המרוכזים."));
+  if(where==="home"&&svc&&svc.dur>(HOME_FRI_TO-HOME_FRI_FROM)*60)app.appendChild(el("p","mut","בימי שישי אצלי בבית (מ־"+hm(HOME_FRI_FROM)+" עד "+hm(HOME_FRI_TO)+") מקבלים שירותים עד "+((HOME_FRI_TO-HOME_FRI_FROM))+" שעות. לשירות הזה אפשר לבחור בימים המרוכזים."));
   var ms=[];days.forEach(function(d){var k=ds(d).slice(0,7);if(ms.indexOf(k)<0)ms.push(k)});var mon=day.slice(0,7);
   if(ms.length>1){var mtb=el("div","mtabs");ms.forEach(function(k){var mb=el("button","mt"+(k===mon?" on":""),MONH[+k.slice(5)-1]);mb.type="button";mb.onclick=function(){var f=days.filter(function(d){return ds(d).slice(0,7)===k})[0];if(f){day=ds(f);slot=null;render()}};mtb.appendChild(mb)});app.appendChild(mtb)}
   var dr=el("div","cal"),avl={};days.forEach(function(d){avl[ds(d)]=d});
