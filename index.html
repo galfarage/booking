@@ -18,7 +18,7 @@ h1{font-size:24px;margin:0 0 4px}
 .sub{color:var(--mut);margin:0 0 20px}
 h2{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:600}
 .days,.slots{display:flex;gap:8px;flex-wrap:wrap}
-.days{flex-wrap:wrap;padding-bottom:6px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px;direction:rtl}.calh{text-align:center;font-size:12px;color:var(--mut,#9a9285);padding:2px 0}.cald{aspect-ratio:1;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;font-family:inherit;font-size:15px;cursor:pointer;padding:0}.cald.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}.cald.off{opacity:.25;border-color:transparent;background:transparent;cursor:default}.calx{aspect-ratio:1}.cald{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:1px;line-height:1.1}.cald small{font-size:9px;opacity:.75;font-weight:400}.mtabs{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.mt{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px;padding:7px 16px;font-family:inherit;font-size:14px;cursor:pointer}.mt.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}
+.days{flex-wrap:wrap;padding-bottom:6px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px;direction:rtl}.calh{text-align:center;font-size:12px;color:var(--mut,#9a9285);padding:2px 0}.cald{aspect-ratio:1;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;font-family:inherit;font-size:15px;cursor:pointer;padding:0}.cald.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}.cald.off{opacity:.25;border-color:transparent;background:transparent;cursor:default}.calx{aspect-ratio:1}.ext{margin:14px 0;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}.ext>b{display:block;margin-bottom:4px}.cald{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:1px;line-height:1.1}.cald small{font-size:9px;opacity:.75;font-weight:400}.mtabs{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.mt{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px;padding:7px 16px;font-family:inherit;font-size:14px;cursor:pointer}.mt.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}
 button{font:inherit;color:inherit;cursor:pointer}
 .day,.slot{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 12px;text-align:center}
 .day{min-width:64px;flex:0 0 auto}.day small{display:block;color:var(--mut)}
@@ -122,7 +122,7 @@ document.getElementById("tip").onclick=function(){i=(i+1)%T.length;show()}})();
 // הגדרות העסק: אפשר לשנות
 var OPEN=9, CLOSE=19, STEP=30, DAYS=14, CLOSED_DAYS=[6]; // 6 = שבת
 var HEB=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
-var db=null,owner=false,taken={},OFFD={},appts={},day=null,slot=null,loaded=false,svc=null,openG=-1,addons=[],where="visit"; // visit = הגעה ללקוח, home = אצלי בבית
+var db=null,owner=false,taken={},OFFD={},appts={},day=null,slot=null,loaded=false,svc=null,ext=null,openG=-1,addons=[],where="visit"; // visit = הגעה ללקוח, home = אצלי בבית
 // אצלי בבית: שישי מ-13:30 עד HOME_FRI_TO, ובנוסף ימי בית מרוכזים (ללקוחות מחוץ לעיר). הוסיפו כאן תאריכים בפורמט "2026-12-14"
 var HOME_DATES=(function(){var o=[],t=new Date();for(var k=0;k<6;k++){var y=t.getFullYear(),m=t.getMonth()+k;for(var d=1;d<=31;d++){var x=new Date(y,m,d);if(x.getDate()!==d)break;var w=x.getDay();if((w===3&&d>=4&&d<=10)||(w===2&&new Date(y,m,d+7).getMonth()!==x.getMonth()))o.push(ds(x))}}return o})(),HOME_FRI_FROM=14,HOME_FRI_TO=16;
 function hm(x){return Math.floor(x)+":"+pad(Math.round((x%1)*60))}
@@ -202,6 +202,15 @@ function lgLine(pre){var p=el("p","mut lgn");p.appendChild(document.createTextNo
 var MONH=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"],cart={},showProds=false,wlOpen=false,wlDone={};
 function cartTxt(){var l=[],t=0;PRODUCTS.forEach(function(p,i){var q=cart[i]||0;if(q){l.push(p[0]+" ×"+q);t+=q*p[2]}});return l.length?"\n🛍️ מוצרים להביא לתור: "+l.join(", ")+" (סה״כ ₪"+t+")":""}
 var ADD=["צבע שורש / הצללה","תספורת"];
+var EXTS={"2-0":1,"2-1":1},EO=[{n:"פן",sid:"1-0",p:"80–120",d:60},{n:"תספורת",sid:"0-0",p:"120",d:60}],DN=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+function kk(dy,t,d){var s0=+t.slice(0,2)*60+ +t.slice(3),o=[];for(var x=s0;x<s0+d;x+=15)o.push(dy+"_"+pad(Math.floor(x/60))+pad(x%60));return o}
+function withS(sv,f){var s0=svc;svc=sv;try{return f()}finally{svc=s0}}
+function calGrid(par,mon,avl,sel,pick){var dr=el("div","cal");["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"].forEach(function(n){dr.appendChild(el("div","calh",n))});
+  var y0=+mon.slice(0,4),m0=+mon.slice(5)-1,f0=new Date(y0,m0,1).getDay(),nd=new Date(y0,m0+1,0).getDate();
+  for(var q=0;q<f0;q++)dr.appendChild(el("div","calx"));
+  for(var n=1;n<=nd;n++){(function(n){var k=mon+"-"+pad(n),b=el("button","cald"+(k===sel?" on":""));b.type="button";b.appendChild(el("small",null,DN[new Date(y0,m0,n).getDay()]));b.appendChild(document.createTextNode(String(n)));
+    if(avl[k]){b.onclick=function(){pick(k)}}else{b.disabled=true;b.className+=" off"}dr.appendChild(b)})(n)}
+  par.appendChild(dr)}
 function applyAdd(){svc.name=svc.bname+(addons.length?" + "+addons.map(function(i){return ADD[i]}).join(" + "):"");svc.price=String(+svc.base+100*addons.length)}
 // מחירון: [שם, מחיר, משך בדקות]. אפשר לשנות משכים כאן
 var SERVICES=[
@@ -244,12 +253,12 @@ function render0(){
   [["visit","🚗","מגיע אליכם ביבנה","רק ביבנה, בבית הלקוח/ה"],["home","🏠","אצלי בבית ביבנה","בימים מרוכזים בחודש ובשישי מ־"+hm(HOME_FRI_FROM)]].forEach(function(o){
     var b=el("button","wc"+(where===o[0]?" on":""));b.type="button";
     b.appendChild(el("span","wi",o[1]));b.appendChild(el("b",null,o[2]));b.appendChild(el("small",null,o[3]));
-    b.onclick=function(){where=o[0];day=null;slot=null;if(svc&&svc.id==="0-2")svc.dur=where==="home"?15:30;render()};wr.appendChild(b)});
+    b.onclick=function(){where=o[0];day=null;slot=null;if(ext){ext.day=null;ext.slot=null}if(svc&&svc.id==="0-2")svc.dur=where==="home"?15:30;render()};wr.appendChild(b)});
   app.appendChild(wr);
   var up=HOME_DATES.filter(function(s){return s>=ds(new Date())}).sort().slice(0,2).map(function(s){var p=s.split("-");return p[2]+"/"+p[1]}),upt=up.length?"בימים המרוכזים הקרובים: "+up.join(", ")+" ובימי שישי":"בימי שישי";
   app.appendChild(el("p","mut",where==="visit"?"ההגעה לבית הלקוח/ה היא רק ביבנה. גרים מחוץ ליבנה? אפשר להגיע אליי הביתה: בחרו ״אצלי בבית״ ("+upt+" מ־"+hm(HOME_FRI_FROM)+").":"קבלה בבית ביבנה: "+upt+" מ־"+hm(HOME_FRI_FROM)+" עד "+hm(HOME_FRI_TO)+". בימי שישי: תספורת גבר / ילד (כולל ילד עד גיל 5) בלבד."));
   if(!svc){try{var lt=JSON.parse(localStorage.getItem("g_last")||"null");if(lt&&/^\d-\d+$/.test(lt.id)){var li=lt.id.split("-"),ls=SERVICES[+li[0]]&&SERVICES[+li[0]][1][+li[1]];
-   if(ls){var lb=el("button","again","🔁 הזמנה חוזרת: "+ls[0]);lb.type="button";lb.onclick=function(){where=lt.w==="home"?"home":"visit";svc={id:lt.id,name:ls[0],price:ls[1],dur:DU(+li[0],+li[1],ls),bname:ls[0],base:ls[1]};addons=[];slot=null;day=null;render();window.scrollTo(0,document.body.scrollHeight*0.35)};app.appendChild(lb)}}}catch(e){}}
+   if(ls){var lb=el("button","again","🔁 הזמנה חוזרת: "+ls[0]);lb.type="button";lb.onclick=function(){where=lt.w==="home"?"home":"visit";svc={id:lt.id,name:ls[0],price:ls[1],dur:DU(+li[0],+li[1],ls),bname:ls[0],base:ls[1]};addons=[];ext=null;slot=null;day=null;render();window.scrollTo(0,document.body.scrollHeight*0.35)};app.appendChild(lb)}}}catch(e){}}
   app.appendChild(el("h2",null,"שירותים ומחירים"));
   var cat=el("div","cat");
   SERVICES.forEach(function(g,gi){
@@ -261,7 +270,7 @@ function render0(){
     if(open)g[1].forEach(function(s,si){
       var id=gi+"-"+si,r=el("button","it"+(svc&&svc.id===id?" sel":"")),t=el("span","tx");r.type="button";
       t.appendChild(el("b",null,s[0]));t.appendChild(el("small",null,dur(DU(gi,si,s))));r.appendChild(t);r.appendChild(el("span","pr","₪"+s[1]));
-      r.onclick=function(){var y=window.scrollY;svc={id:id,name:s[0],price:s[1],dur:DU(gi,si,s),bname:s[0],base:s[1]};addons=[];slot=null;if(day&&!dayList().some(function(x){return ds(x)===day}))day=null;render();window.scrollTo(0,y)};
+      r.onclick=function(){var y=window.scrollY;svc={id:id,name:s[0],price:s[1],dur:DU(gi,si,s),bname:s[0],base:s[1]};addons=[];ext=null;slot=null;if(day&&!dayList().some(function(x){return ds(x)===day}))day=null;render();window.scrollTo(0,y)};
       box.appendChild(r)});
     cat.appendChild(box)});
   app.appendChild(cat);
@@ -304,6 +313,28 @@ function render0(){
        try{fetch("https://ntfy.sh/galfarage-5ab5a306c4d3adc4",{method:"POST",body:"📋 נוספו לרשימת המתנה ל־"+dy.split("-").reverse().slice(0,2).join("/"),keepalive:true}).catch(function(){})}catch(e){}render()}).catch(function(){wm.textContent="לא הצלחנו לשלוח, נסו שוב";sb.disabled=false})};
      wf.appendChild(wn);wf.appendChild(wp);wf.appendChild(wq);wf.appendChild(lgLine("בהצטרפות אתם מאשרים את"));wf.appendChild(sb);wf.appendChild(wm);wb.appendChild(wf)}}
    app.appendChild(wb)}
+  if(svc&&EXTS[svc.id]){var eb=el("div","ext");eb.appendChild(el("b",null,"💇‍♀️ תרצי להוסיף גם פן או תספורת?"));
+   eb.appendChild(el("p","mut","זה תור נפרד אחרי שהצבע מוכן: אפשר באותו יום (אחרי זמן הצבע) או ביום אחר, ואת היום והשעה בוחרים בנפרד."));
+   var eo=el("div","adds");EO.forEach(function(o){var on=ext&&ext.sid===o.sid,b=el("button","add"+(on?" on":""),(on?"✓ ":"+ ")+o.n+" ₪"+o.p+" · שעה");b.type="button";
+    b.onclick=function(){var y=window.scrollY;ext=on?null:{n:o.n,sid:o.sid,p:o.p,d:o.d,day:null,slot:null,mon:null};render();window.scrollTo(0,y)};eo.appendChild(b)});eb.appendChild(eo);
+   if(ext){
+    if(!day||!slot)eb.appendChild(el("p","mut","בחרו קודם יום ושעה לצבע למעלה, ואז אפשר לבחור את ה"+ext.n+"."));
+    else{var emin=+slot.slice(0,2)*60+ +slot.slice(3)+(svc.dur||30),es={id:ext.sid,dur:ext.d};
+     if(ext.day&&ext.day<day){ext.day=null;ext.slot=null}
+     if(ext.slot&&ext.day===day&&(+ext.slot.slice(0,2)*60+ +ext.slot.slice(3))<emin)ext.slot=null;
+     if(ext.slot&&kk(ext.day,ext.slot,ext.d).some(function(x){return taken[x]}))ext.slot=null;
+     var eav={},ems=[];withS(es,dayList).forEach(function(d){var k=ds(d);if(k<day)return;if(k===day&&emin+ext.d>closeFor(k)*60)return;eav[k]=1;var q=k.slice(0,7);if(ems.indexOf(q)<0)ems.push(q)});
+     if(!ems.length)eb.appendChild(el("p","mut","אין כרגע ימים פנויים להוספה. אפשר לפנות לגל בוואטסאפ."));
+     else{if(!ext.mon||ems.indexOf(ext.mon)<0)ext.mon=ext.day&&ems.indexOf(ext.day.slice(0,7))>=0?ext.day.slice(0,7):ems[0];
+      if(ems.length>1){var et=el("div","mtabs");ems.forEach(function(q){var mb=el("button","mt"+(q===ext.mon?" on":""),MONH[+q.slice(5)-1]);mb.type="button";mb.onclick=function(){ext.mon=q;render()};et.appendChild(mb)});eb.appendChild(et)}
+      calGrid(eb,ext.mon,eav,ext.day,function(k){ext.day=k;ext.slot=null;render()});
+      if(ext.day){var esr=el("div","slots");esr.style.marginTop="10px";var nowx=new Date();
+       for(var m=openFor(ext.day)*60;m+ext.d<=closeFor(ext.day)*60;m+=STEP){(function(m){var t=pad(Math.floor(m/60))+":"+pad(m%60),b=el("button","slot"+(ext.slot===t?" on":""),t);
+        b.type="button";b.disabled=(ext.day===day&&m<emin)||new Date(ext.day+"T"+t+":00")<nowx||kk(ext.day,t,ext.d).some(function(x){return taken[x]});
+        b.onclick=function(){ext.slot=t;render()};esr.appendChild(b)})(m)}
+       withS(es,function(){return 0});eb.appendChild(esr)}
+      eb.appendChild(el("p","mut",ext.day&&ext.slot?"✅ "+ext.n+": "+ext.day.split("-").reverse().join("/")+" בשעה "+ext.slot+" · ₪"+ext.p:"בחרו יום ושעה ל"+ext.n+(ext.day===day||!ext.day?" (באותו יום, מ־"+pad(Math.floor(emin/60))+":"+pad(emin%60)+")":"")))}}}
+   app.appendChild(eb)}
   var nq=0;PRODUCTS.forEach(function(p,i){nq+=cart[i]||0});
   var th=el("button","pt"+(showProds?" open":""));th.type="button";th.appendChild(el("span",null,"🛍️ מוצרים לרכישה (לא חובה)"));if(nq)th.appendChild(el("small",null,nq+" נבחרו"));th.appendChild(el("i",null,showProds?"−":"+"));
   th.onclick=function(){var y=window.scrollY;showProds=!showProds;render();window.scrollTo(0,y)};app.appendChild(th);
@@ -345,8 +376,10 @@ function book(){
   if(!nm)return say("נא למלא שם",1);
   if(ph.replace(/\D/g,"").length<9)return say("נא למלא מספר טלפון תקין. זה חובה, כדי שגל יוכל ליצור איתך קשר",1);
   var adr=where==="visit"&&document.getElementById("ad")?document.getElementById("ad").value.trim():"";if(adr){var _f=document.getElementById("fl").value.trim(),_d=document.getElementById("dd").value.trim();if(_f)adr+=", קומה "+_f;if(_d)adr+=", דלת "+_d}if(where==="visit"&&!adr)return say("נא למלא כתובת ביבנה",1);var code=where==="visit"&&document.getElementById("bc")?document.getElementById("bc").value.trim():"";var _sa={a:(document.getElementById("ad")||{}).value||"",f:(document.getElementById("fl")||{}).value||"",d:(document.getElementById("dd")||{}).value||"",c:code};
+  var E=ext&&EXTS[svc.id]?JSON.parse(JSON.stringify(ext)):null;if(E&&(!E.day||!E.slot))return say("בחרו יום ושעה גם ל"+E.n+", או בטלו את התוספת",1);
   var when=day.split("-").reverse().join("/")+" בשעה "+slot;
   var txt="שלום גל, אשמח לקבוע תור:\n"+nm+(ph?" · "+ph:"")+"\n"+svc.name+" (₪"+svc.price+")\n"+when+"\n"+(where==="home"?"התור אצלך בבית ביבנה, אשמח לקבל את הכתובת":"הגעה אליי: "+adr+(code?"\nקוד כניסה לבניין: "+code:""));
+  if(E)txt+="\n➕ "+E.n+" (₪"+E.p+"): "+E.day.split("-").reverse().join("/")+" בשעה "+E.slot;
   txt+=cartTxt();var hl=svc.id.charAt(0)==="3";if(hl)txt+="\nמקדמה ₪150: אשלח אסמכתא";
   var tok=(function(){try{var a=new Uint8Array(12);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return("0"+x.toString(16)).slice(-2)}).join("")}catch(e){return ""}})(),cw=where,cs=svc.id,cd=svc.dur||30;
   function go(saved,id){
@@ -358,11 +391,18 @@ function book(){
   if(where==="home")showAddr();if(hl)showPay("שלום גל, שילמתי מקדמה של ₪150 עבור תור גוונים ב"+when+" ("+nm+"). מצורפת אסמכתא.");
   try{window.open("https://wa.me/972549713914?text="+encodeURIComponent(txt),"_blank")}catch(e){}
   }
+  function bookExt(g){var t2=(function(){try{var a=new Uint8Array(12);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return("0"+x.toString(16)).slice(-2)}).join("")}catch(e){return ""}})(),
+   k2=kk(E.day,E.slot,E.d),a2={date:E.day,time:E.slot,name:nm,phone:ph,svc:E.n,price:E.p,dur:E.d,where:cw,addr:adr,code:code,dep:false,prods:"",note:"בהמשך לצבע ב־"+day.split("-").reverse().join("/")+" "+slot};
+   function msg(t,bad){var m=document.getElementById("msg");if(m){var p=el("p",bad?"err":"mut",t);m.appendChild(p)}}
+   g.book(a2,k2,t2).catch(function(e){if(t2&&e&&e.code==="permission-denied"){t2="";return g.book(a2,k2)}throw e}).then(function(id2){
+    if(id2&&t2)try{var cc=JSON.parse(localStorage.getItem("g_chg")||"{}");cc[id2]={t:t2,w:cw,s:E.sid,d:E.d};localStorage.setItem("g_chg",JSON.stringify(cc))}catch(e){}
+    if(id2&&window.gMyAdd)try{gMyAdd(id2)}catch(e){}
+    msg("✅ גם ה"+E.n+" נשמר: "+E.day.split("-").reverse().join("/")+" בשעה "+E.slot)}).catch(function(){msg("⚠️ התור לצבע נשמר, אבל השעה של ה"+E.n+" כבר נתפסה. אפשר לבחור שעה אחרת בהזמנה נוספת או לתאם עם גל בוואטסאפ.",1)})}
   var g=window.GFB;if(!g||!g.ok){go();return}
-  var ks=keysFor(slot,svc.dur||30),ap={date:day,time:slot,name:nm,phone:ph,svc:svc.name,price:String(svc.price),dur:svc.dur||30,where:where,addr:adr,code:code,dep:hl,prods:cartTxt().replace(/^\n🛍️ מוצרים להביא לתור: /,""),note:""};
+  var ks=keysFor(slot,svc.dur||30),ap={date:day,time:slot,name:nm,phone:ph,svc:svc.name,price:String(svc.price),dur:svc.dur||30,where:where,addr:adr,code:code,dep:hl,prods:cartTxt().replace(/^\n🛍️ מוצרים להביא לתור: /,""),note:E?"בנוסף: "+E.n+" ב־"+E.day.split("-").reverse().join("/")+" "+E.slot:""};
   say("שומר את התור…");
   var done=false,tm=setTimeout(function(){if(!done){done=true;go()}},9000);
-  g.book(ap,ks,tok).catch(function(e){if(tok&&e&&e.code==="permission-denied"){tok="";return g.book(ap,ks)}throw e}).then(function(id){if(done)return;done=true;clearTimeout(tm);go(true,id)}).catch(function(e){if(done)return;done=true;clearTimeout(tm);
+  g.book(ap,ks,tok).catch(function(e){if(tok&&e&&e.code==="permission-denied"){tok="";return g.book(ap,ks)}throw e}).then(function(id){if(done)return;done=true;clearTimeout(tm);go(true,id);if(E)bookExt(g)}).catch(function(e){if(done)return;done=true;clearTimeout(tm);
     if(g.live&&e&&e.code==="permission-denied"){slot=null;render();say("מצטערים, השעה הזו נתפסה הרגע. בחרו שעה אחרת.",1)}else go()});
 }
 render();
