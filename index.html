@@ -202,8 +202,9 @@ function lgLine(pre){var p=el("p","mut lgn");p.appendChild(document.createTextNo
 var MONH=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"],cart={},showProds=false,wlOpen=false,wlDone={};
 function cartTxt(){var l=[],t=0;PRODUCTS.forEach(function(p,i){var q=cart[i]||0;if(q){l.push(p[0]+" ×"+q);t+=q*p[2]}});return l.length?"\n🛍️ מוצרים להביא לתור: "+l.join(", ")+" (סה״כ ₪"+t+")":""}
 var ADD=["צבע שורש / הצללה","תספורת"];
-var EXTS={"2-0":1,"2-1":1},EO=[{n:"פן",sid:"1-0",p:"80–120",d:60},{n:"תספורת",sid:"0-0",p:"120",d:60}],DN=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+var EXTS={"2-0":1,"2-1":1},EO=[{n:"פן",sid:"1-0",lo:80,hi:120},{n:"תספורת",sid:"0-0",lo:120,hi:120}],DN=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 function kk(dy,t,d){var s0=+t.slice(0,2)*60+ +t.slice(3),o=[];for(var x=s0;x<s0+d;x+=15)o.push(dy+"_"+pad(Math.floor(x/60))+pad(x%60));return o}
+function extSet(e){var o=EO.filter(function(x){return e.sel.indexOf(x.n)>=0});e.n=o.map(function(x){return x.n}).join(" + ");e.d=30*o.length;var lo=0,hi=0;o.forEach(function(x){lo+=x.lo;hi+=x.hi});e.p=lo===hi?String(lo):lo+"–"+hi;e.sid=o.length&&o[0].sid||"1-0"}
 function withS(sv,f){var s0=svc;svc=sv;try{return f()}finally{svc=s0}}
 function calGrid(par,mon,avl,sel,pick){var dr=el("div","cal");["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"].forEach(function(n){dr.appendChild(el("div","calh",n))});
   var y0=+mon.slice(0,4),m0=+mon.slice(5)-1,f0=new Date(y0,m0,1).getDay(),nd=new Date(y0,m0+1,0).getDate();
@@ -314,12 +315,13 @@ function render0(){
      wf.appendChild(wn);wf.appendChild(wp);wf.appendChild(wq);wf.appendChild(lgLine("בהצטרפות אתם מאשרים את"));wf.appendChild(sb);wf.appendChild(wm);wb.appendChild(wf)}}
    app.appendChild(wb)}
   if(svc&&EXTS[svc.id]){var eb=el("div","ext");eb.appendChild(el("b",null,"💇‍♀️ תרצי להוסיף גם פן או תספורת?"));
-   eb.appendChild(el("p","mut","זה תור נפרד אחרי שהצבע מוכן: אפשר באותו יום (אחרי זמן הצבע) או ביום אחר, ואת היום והשעה בוחרים בנפרד."));
-   var eo=el("div","adds");EO.forEach(function(o){var on=ext&&ext.sid===o.sid,b=el("button","add"+(on?" on":""),(on?"✓ ":"+ ")+o.n+" ₪"+o.p+" · שעה");b.type="button";
-    b.onclick=function(){var y=window.scrollY;ext=on?null:{n:o.n,sid:o.sid,p:o.p,d:o.d,day:null,slot:null,mon:null};render();window.scrollTo(0,y)};eo.appendChild(b)});eb.appendChild(eo);
+   eb.appendChild(el("p","mut","זה תור נפרד אחרי שהצבע מוכן (פן או תספורת חצי שעה, שניהם יחד שעה): אפשר באותו יום אחרי זמן הצבע או ביום אחר."));
+   var eo=el("div","adds");EO.forEach(function(o){var on=ext&&ext.sel.indexOf(o.n)>=0,b=el("button","add"+(on?" on":""),(on?"✓ ":"+ ")+o.n+" ₪"+(o.lo===o.hi?o.lo:o.lo+"–"+o.hi)+" · חצי שעה");b.type="button";
+    b.onclick=function(){var y=window.scrollY;if(!ext)ext={sel:[],day:null,slot:null,mon:null};var i=ext.sel.indexOf(o.n);if(i>=0)ext.sel.splice(i,1);else ext.sel.push(o.n);if(!ext.sel.length)ext=null;else{extSet(ext);ext.slot=null}render();window.scrollTo(0,y)};eo.appendChild(b)});eb.appendChild(eo);
+   if(ext)eb.appendChild(el("p","mut","משך התוספת: "+(ext.d===30?"חצי שעה":"שעה")+" · ₪"+ext.p));
    if(ext){
     if(!day||!slot)eb.appendChild(el("p","mut","בחרו קודם יום ושעה לצבע למעלה, ואז אפשר לבחור את ה"+ext.n+"."));
-    else{var emin=+slot.slice(0,2)*60+ +slot.slice(3)+(svc.dur||30),es={id:ext.sid,dur:ext.d};
+    else{var emin=+slot.slice(0,2)*60+ +slot.slice(3)+({"2-0":90,"2-1":90}[svc.id]||svc.dur||30),es={id:ext.sid,dur:ext.d};
      if(ext.day&&ext.day<day){ext.day=null;ext.slot=null}
      if(ext.slot&&ext.day===day&&(+ext.slot.slice(0,2)*60+ +ext.slot.slice(3))<emin)ext.slot=null;
      if(ext.slot&&kk(ext.day,ext.slot,ext.d).some(function(x){return taken[x]}))ext.slot=null;
