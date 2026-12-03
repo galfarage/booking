@@ -18,7 +18,7 @@ h1{font-size:24px;margin:0 0 4px}
 .sub{color:var(--mut);margin:0 0 20px}
 h2{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:600}
 .days,.slots{display:flex;gap:8px;flex-wrap:wrap}
-.days{flex-wrap:wrap;padding-bottom:6px}.mtabs{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.mt{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px;padding:7px 16px;font-family:inherit;font-size:14px;cursor:pointer}.mt.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}
+.days{flex-wrap:wrap;padding-bottom:6px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px;direction:rtl}.calh{text-align:center;font-size:12px;color:var(--mut,#9a9285);padding:2px 0}.cald{aspect-ratio:1;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;font-family:inherit;font-size:15px;cursor:pointer;padding:0}.cald.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}.cald.off{opacity:.25;border-color:transparent;background:transparent;cursor:default}.calx{aspect-ratio:1}.cald{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:1px;line-height:1.1}.cald small{font-size:9px;opacity:.75;font-weight:400}.mtabs{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.mt{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px;padding:7px 16px;font-family:inherit;font-size:14px;cursor:pointer}.mt.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}
 button{font:inherit;color:inherit;cursor:pointer}
 .day,.slot{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 12px;text-align:center}
 .day{min-width:64px;flex:0 0 auto}.day small{display:block;color:var(--mut)}
@@ -271,9 +271,12 @@ function render0(){
   if(where==="home"&&svc&&svc.id!=="0-2"&&svc.id!=="0-3")app.appendChild(el("p","mut","בימי שישי אצלי בבית מקבלים רק תספורת גבר / ילד (כולל ילד עד גיל 5). לשאר השירותים אפשר לבחור בימים המרוכזים."));
   var ms=[];days.forEach(function(d){var k=ds(d).slice(0,7);if(ms.indexOf(k)<0)ms.push(k)});var mon=day.slice(0,7);
   if(ms.length>1){var mtb=el("div","mtabs");ms.forEach(function(k){var mb=el("button","mt"+(k===mon?" on":""),MONH[+k.slice(5)-1]);mb.type="button";mb.onclick=function(){var f=days.filter(function(d){return ds(d).slice(0,7)===k})[0];if(f){day=ds(f);slot=null;render()}};mtb.appendChild(mb)});app.appendChild(mtb)}
-  var dr=el("div","days");
-  days.filter(function(d){return ds(d).slice(0,7)===mon}).forEach(function(d){var b=el("button","day"+(ds(d)===day?" on":""));b.appendChild(el("small",null,HEB[d.getDay()]));b.appendChild(document.createTextNode(d.getDate()+"/"+(d.getMonth()+1)));
-    b.onclick=function(){day=ds(d);slot=null;render()};dr.appendChild(b)});
+  var dr=el("div","cal"),avl={};days.forEach(function(d){avl[ds(d)]=d});
+  HEB.forEach(function(n){dr.appendChild(el("div","calh",n.replace(/^יום /,"")))});
+  var y0=+mon.slice(0,4),m0=+mon.slice(5)-1,f0=new Date(y0,m0,1).getDay(),nd=new Date(y0,m0+1,0).getDate();
+  for(var q=0;q<f0;q++)dr.appendChild(el("div","calx"));
+  for(var n=1;n<=nd;n++){(function(n){var k=mon+"-"+pad(n),b=el("button","cald"+(k===day?" on":""));b.type="button";var sm=el("small",null,["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][new Date(y0,m0,n).getDay()]);b.appendChild(sm);b.appendChild(document.createTextNode(String(n)));
+    if(avl[k]){b.onclick=function(){day=k;slot=null;render()}}else{b.disabled=true;b.className+=" off"}dr.appendChild(b)})(n)}
   app.appendChild(dr);
   if(new Date(day+"T00:00:00").getDay()===5)app.appendChild(el("p","mut",where==="home"&&!isHomeDate(day)?"ביום שישי קבלה בבית מ־"+hm(HOME_FRI_FROM)+" עד "+hm(HOME_FRI_TO)+".":"בימי שישי ביקורים אצל הלקוחות מסתיימים ב־13:30. מ־"+hm(HOME_FRI_FROM)+" אני מקבל אצלי בבית (תספורת גבר / ילד): אפשר לבחור למעלה ״אצלי בבית ביבנה״."));
   if(isSun())app.appendChild(el("p","mut","בימי ראשון עובדים עד 17:00."));
