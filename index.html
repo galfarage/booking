@@ -224,8 +224,8 @@ function hebKey(d){if(!_HF)return"";try{var m="",n="";_HF.formatToParts(new Date
 var HOLI={"Tishri 1":1,"Tishri 2":1,"Tishri 10":1,"Tishri 15":1,"Tishri 22":1,"Nisan 15":1,"Nisan 21":1,"Sivan 6":1},EREV={"Elul 29":1,"Tishri 9":1,"Tishri 14":1,"Nisan 14":1,"Nisan 20":1,"Sivan 5":1};
 function isHoliday(d){return !!HOLI[hebKey(d)]}
 function isErev(sd){var p=sd.split("-");return !!EREV[hebKey(new Date(+p[0],+p[1]-1,+p[2]))]}
-function dayList(){var out=[],d=new Date(),n=0,max=999;
-  while(out.length<max&&n<92){var s=ds(d),w=d.getDay(),ok=CLOSED_DAYS.indexOf(w)<0&&!OFFD[s]&&!isHoliday(d);
+function dayList(){var out=[],d=new Date(),n=0,max=999,t0=new Date(),lim=new Date(t0.getFullYear(),t0.getMonth()+4,0),nmax=Math.round((lim-new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()))/864e5)+1;
+  while(out.length<max&&n<nmax){var s=ds(d),w=d.getDay(),ok=CLOSED_DAYS.indexOf(w)<0&&!OFFD[s]&&!isHoliday(d);
     if(ok&&where==="home")ok=(isHomeDate(s)||(w===5&&!!svc&&svc.dur<=(HOME_FRI_TO-HOME_FRI_FROM)*60));else if(ok&&isHomeDate(s))ok=false;
     if(ok)out.push(new Date(d));d.setDate(d.getDate()+1);n++}
   return out}
