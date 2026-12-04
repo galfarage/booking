@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gal Farage Hairdresser · זימון תור</title>
 <meta name="description" content="גל פרג׳ – מעצב שיער ביבנה. תספורות, פן, צבע וגוונים, בבית הלקוח או אצלי בבית. קבעו תור בקלות אונליין.">
-<meta property="og:type" content="website"><meta property="og:title" content="Gal Farage Hairdresser · זימון תור"><meta property="og:description" content="תספורות, צבע וגוונים ביבנה. קבעו תור בקלות אונליין."><meta property="og:locale" content="he_IL"><meta property="og:url" content="https://booking-zeta-azure.vercel.app"><meta property="og:image" content="https://booking-zeta-azure.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://booking-zeta-azure.vercel.app/og.png">
+<meta property="og:type" content="website"><meta property="og:title" content="Gal Farage Hairdresser · זימון תור"><meta property="og:description" content="תספורות, צבע וגוונים ביבנה. קבעו תור בקלות אונליין."><meta property="og:locale" content="he_IL"><meta property="og:url" content="https://booking-zeta-azure.vercel.app"><meta property="og:image" content="https://booking-zeta-azure.vercel.app/og.png"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="840"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://booking-zeta-azure.vercel.app/og.png">
 <link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="גל פרג׳"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0e0d0c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230e0d0c'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle'%3E%E2%9C%82%EF%B8%8F%3C/text%3E%3C/svg%3E">
@@ -359,7 +359,7 @@ function render0(){
   var ct=cartTxt();if(ct){var tt=0;PRODUCTS.forEach(function(p,i){tt+=(cart[i]||0)*p[2]});app.appendChild(el("div","ptot","מוצרים שנבחרו: ₪"+tt+" · משולם בעת הגעת הספר"))}
   if(ct){var ob=el("button","wa","🛍️ להזמנת מוצרים בלבד (בלי תור) בוואטסאפ");ob.type="button";ob.style.cssText="display:block;width:100%;margin:8px 0;border:0;font:inherit;cursor:pointer";ob.onclick=function(){var nme=document.getElementById("nm"),nn=nme&&nme.value.trim();window.open("https://wa.me/972549713914?text="+encodeURIComponent("שלום גל, אשמח להזמין מוצרים:"+(nn?"\n"+nn:"")+cartTxt()),"_blank")};app.appendChild(ob)}
   app.appendChild(el("h2",null,"פרטים"));
-  var n=el("input");n.placeholder="שם מלא";n.id="nm";try{n.value=localStorage.getItem("g_nm")||""}catch(e){}
+  var n=el("input");n.placeholder="שם ושם משפחה";n.id="nm";try{n.value=localStorage.getItem("g_nm")||""}catch(e){}
   var p=el("input");p.placeholder="טלפון (חובה)";p.type="tel";p.id="ph";try{p.value=localStorage.getItem("g_ph")||""}catch(e){}
   app.appendChild(n);app.appendChild(p);
   if(where==="visit"){var ad=el("input");ad.placeholder="כתובת ביבנה להגעה";ad.id="ad";var sa={};try{sa=JSON.parse(localStorage.getItem("g_addr")||"{}")||{}}catch(e){sa={}}ad.value=sa.a||"";app.appendChild(ad);var fr=el("div","fd");var fl=el("input");fl.placeholder="קומה";fl.id="fl";fl.value=sa.f||"";var dr2=el("input");dr2.placeholder="מספר דלת";dr2.id="dd";dr2.value=sa.d||"";fr.appendChild(fl);fr.appendChild(dr2);app.appendChild(fr);var bc=el("input");bc.placeholder="קוד כניסה לבניין (אם יש)";bc.id="bc";bc.value=sa.c||"";app.appendChild(bc)}
@@ -384,6 +384,7 @@ function book(){
   if(!svc)return say("בחרו שירות",1);
   if(!slot)return say("בחרו שעה",1);
   if(!nm)return say("נא למלא שם",1);
+  if(nm.split(/\s+/).filter(Boolean).length<2)return say("נא למלא שם ושם משפחה",1);
   if(ph.replace(/\D/g,"").length<9)return say("נא למלא מספר טלפון תקין. זה חובה, כדי שגל יוכל ליצור איתך קשר",1);
   var adr=where==="visit"&&document.getElementById("ad")?document.getElementById("ad").value.trim():"";if(adr){var _f=document.getElementById("fl").value.trim(),_d=document.getElementById("dd").value.trim();if(_f)adr+=", קומה "+_f;if(_d)adr+=", דלת "+_d}if(where==="visit"&&!adr)return say("נא למלא כתובת ביבנה",1);var code=where==="visit"&&document.getElementById("bc")?document.getElementById("bc").value.trim():"";var _sa={a:(document.getElementById("ad")||{}).value||"",f:(document.getElementById("fl")||{}).value||"",d:(document.getElementById("dd")||{}).value||"",c:code};
   var E=ext&&EXTS[svc.id]?JSON.parse(JSON.stringify(ext)):null;if(E&&(!E.day||!E.slot))return say("בחרו יום ושעה גם ל"+E.n+", או בטלו את התוספת",1);
@@ -672,11 +673,35 @@ function form(a){
   e.textContent="שומר…";
   saveAppt(o,old,function(){editId=null;paste="";sel=o.date;var q=new Date(o.date+"T00:00:00");cur=new Date(q.getFullYear(),q.getMonth(),1);main()},function(m){e.textContent=m})};O.appendChild(b);
 }
+var custOpen=false,custQ="";
+function custAll(){var m={};A.forEach(function(a){var dg=String(a.phone||"").replace(/\D/g,"").slice(-9),k=dg.length>=7?dg:"n:"+String(a.name||"").trim().toLowerCase();if(!k||k==="n:")return;
+  var c=m[k]||(m[k]={name:"",phone:"",addr:"",n:0,last:"",visit:false,home:false});var nw=(a.date||"")+(a.time||"")>=c.last;
+  if(a.status!=="cancelled")c.n++;if(nw){c.last=(a.date||"")+(a.time||"");if(a.name)c.name=String(a.name).trim();if(a.phone)c.phone=String(a.phone).trim()}
+  if(!c.name&&a.name)c.name=String(a.name).trim();if(!c.phone&&a.phone)c.phone=String(a.phone).trim();
+  if(a.where==="home")c.home=true;else{c.visit=true;var ad=a.place||[a.addr,a.code?"קוד "+a.code:""].filter(Boolean).join(" · ");if(ad&&(nw||!c.addr))c.addr=ad}});
+ return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return String(a.name).localeCompare(String(b.name),"he")})}
+function custBox(){var box=h("div","ap"),all=custAll(),tg=h("button","pri","👥 הלקוחות שלי ("+all.length+")"+(custOpen?" ▴":" ▾"));
+ tg.onclick=function(){custOpen=!custOpen;main()};box.appendChild(tg);
+ if(!custOpen)return box;
+ var q=h("input");q.type="search";q.placeholder="חיפוש לפי שם או טלפון";q.value=custQ;q.style.cssText="width:100%;margin-top:10px";box.appendChild(q);
+ var ls=h("div",null,"");box.appendChild(ls);
+ function draw(){ls.textContent="";var t=custQ.trim().toLowerCase(),td=t.replace(/\D/g,""),n=0;
+  all.forEach(function(c){if(t&&String(c.name).toLowerCase().indexOf(t)<0&&!(td&&String(c.phone).replace(/\D/g,"").indexOf(td)>=0))return;n++;
+   var r=h("div",null,"");r.style.cssText="margin-top:10px;border-top:1px solid var(--bd);padding-top:8px";
+   r.appendChild(h("b",null,c.name||"ללא שם"));
+   if(c.phone){var d=h("div",null,"");d.style.marginTop="4px";var a1=h("a",null,"📞 "+c.phone);a1.href="tel:"+c.phone.replace(/[^\d+]/g,"");a1.style.marginInlineEnd="14px";d.appendChild(a1);
+    var dg=c.phone.replace(/\D/g,"");if(dg.charAt(0)==="0")dg="972"+dg.slice(1);var a2=h("a",null,"💬 וואטסאפ");a2.href="https://wa.me/"+dg;a2.target="_blank";a2.rel="noopener noreferrer";d.appendChild(a2);r.appendChild(d)}
+   else r.appendChild(h("small",null,"אין טלפון"));
+   if(c.addr)r.appendChild(h("div",null,"📍 "+c.addr));else if(c.home&&!c.visit)r.appendChild(h("small",null,"🏠 מגיע/ה אליי"));
+   r.appendChild(h("small",null,(c.n===1?"תור אחד":c.n+" תורים")+(c.last?" · אחרון "+fd(c.last.slice(0,10)):"")));ls.appendChild(r)});
+  if(!n)ls.appendChild(h("p","m","לא נמצאו לקוחות"))}
+ q.oninput=function(){custQ=q.value;draw()};draw();return box}
 function main(){
  view="main";ld();O.textContent="";
  var tp=h("div","bar"),x=top();tp.appendChild(x);
  if(fb){var so=h("button",null,"יציאה");so.onclick=function(){G().signOut();fb=false;O.hidden=true};tp.appendChild(so)}
  var ad=h("button","pri","➕ הוספת תור");ad.onclick=function(){editId=null;form({date:sel||ds(new Date())})};tp.appendChild(ad);O.appendChild(tp);
+ O.appendChild(custBox());
  O.appendChild(h("h2",null,"יומן תורים"));
  [[1,"🔔 תזכורות למחר"],[2,"🔔 תזכורות בעוד יומיים"]].forEach(function(rm){var tmw=new Date();tmw.setDate(tmw.getDate()+rm[0]);var ts=ds(tmw),tl=A.filter(function(z){return z.date===ts&&z.status!=="cancelled"}).sort(function(a,b){return a.time<b.time?-1:1});
  if(tl.length){var tb=h("div","ap");tb.appendChild(h("b",null,rm[1]+" ("+tl.length+")"));
