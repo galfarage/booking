@@ -18,7 +18,7 @@ h1{font-size:24px;margin:0 0 4px}
 .sub{color:var(--mut);margin:0 0 20px}
 h2{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:600}
 .days,.slots{display:flex;gap:8px;flex-wrap:wrap}
-.days{flex-wrap:wrap;padding-bottom:6px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px;direction:rtl}.calh{text-align:center;font-size:12px;color:var(--mut,#9a9285);padding:2px 0}.cald{aspect-ratio:1;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;font-family:inherit;font-size:15px;cursor:pointer;padding:0}.cald.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}.cald.off{opacity:.25;border-color:transparent;background:transparent;cursor:default}.calx{aspect-ratio:1}.ext{margin:14px 0;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}.ext>b{display:block;margin-bottom:4px}.xs{margin:12px 0;padding:10px 12px;border:1px solid var(--ac);border-radius:12px;font-size:15px}.xr{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.xt{border-top:1px solid var(--bd);margin-top:4px;padding-top:8px;font-size:17px;font-weight:700}.cald{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:1px;line-height:1.1}.cald small{font-size:9px;opacity:.75;font-weight:400}.mtabs{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.mt{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px;padding:7px 16px;font-family:inherit;font-size:14px;cursor:pointer}.mt.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}
+.days{flex-wrap:wrap;padding-bottom:6px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px;direction:rtl}.calh{text-align:center;font-size:12px;color:var(--mut,#9a9285);padding:2px 0}.cald{aspect-ratio:1;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;font-family:inherit;font-size:15px;cursor:pointer;padding:0}.cald.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}.cald.off{opacity:.25;border-color:transparent;background:transparent;cursor:default}.calx{aspect-ratio:1}.wc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px 12px;text-align:center}.wc .wi{font-size:30px;line-height:1.1}.wc b{font-size:17px}.wc .wt{margin-top:4px;padding:4px 8px;border-radius:10px;background:#ffffff12;font-size:12px;line-height:1.3}.wc.on .wt{background:var(--ac);color:var(--acfg);font-weight:700}.wc .wk{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--acfg);font-size:12px;font-weight:700;padding:2px 10px;border-radius:10px;white-space:nowrap}.wnote{display:flex;flex-direction:column;gap:4px;margin:12px 0;padding:10px 12px;border-radius:12px;border:1px dashed var(--bd);font-size:14px}.wnote b{font-size:15px}.ext{margin:14px 0;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}.ext>b{display:block;margin-bottom:4px}.xs{margin:12px 0;padding:10px 12px;border:1px solid var(--ac);border-radius:12px;font-size:15px}.xr{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.xt{border-top:1px solid var(--bd);margin-top:4px;padding-top:8px;font-size:17px;font-weight:700}.cald{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:1px;line-height:1.1}.cald small{font-size:9px;opacity:.75;font-weight:400}.mtabs{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.mt{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px;padding:7px 16px;font-family:inherit;font-size:14px;cursor:pointer}.mt.on{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}
 button{font:inherit;color:inherit;cursor:pointer}
 .day,.slot{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 12px;text-align:center}
 .day{min-width:64px;flex:0 0 auto}.day small{display:block;color:var(--mut)}
@@ -237,7 +237,7 @@ function isHoliday(d){return !!HOLI[hebKey(d)]}
 function isErev(sd){var p=sd.split("-");return !!EREV[hebKey(new Date(+p[0],+p[1]-1,+p[2]))]}
 function dayList(){var out=[],d=new Date(),n=0,max=999,t0=new Date(),lim=new Date(t0.getFullYear(),t0.getMonth()+4,0),nmax=Math.round((lim-new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()))/864e5)+1;
   while(out.length<max&&n<nmax){var s=ds(d),w=d.getDay(),ok=CLOSED_DAYS.indexOf(w)<0&&!OFFD[s]&&!isHoliday(d);
-    if(ok&&where==="home")ok=(isHomeDate(s)||(w===5&&!!svc&&svc.dur<=(HOME_FRI_TO-HOME_FRI_FROM)*60));else if(ok&&isHomeDate(s))ok=false;
+    if(ok&&where==="home")ok=(isHomeDate(s)||(w===5&&!!svc&&(svc.id==="0-2"||svc.id==="0-3")));else if(ok&&isHomeDate(s))ok=false;
     if(ok)out.push(new Date(d));d.setDate(d.getDate()+1);n++}
   return out}
 function isSun(){return new Date(day+"T00:00:00").getDay()===0}
@@ -250,15 +250,18 @@ function render0(){
   app.textContent="";
   var days=dayList();if(!days.length){app.appendChild(el("p","mut","אין כרגע ימים פנויים לקבלה. אפשר לפנות לגל בוואטסאפ."));return}
   if(!day||!days.some(function(d){return ds(d)===day}))day=ds(days[0]);
-  app.appendChild(el("h2",null,"היכן התור?"));
+  app.appendChild(el("h2",null,"איפה תרצו לקבל את השירות?"));
   var wr=el("div","where");
-  [["visit","🚗","מגיע אליכם ביבנה","רק ביבנה, בבית הלקוח/ה"],["home","🏠","אצלי בבית ביבנה","בימים מרוכזים בחודש ובשישי מ־"+hm(HOME_FRI_FROM)]].forEach(function(o){
-    var b=el("button","wc"+(where===o[0]?" on":""));b.type="button";
-    b.appendChild(el("span","wi",o[1]));b.appendChild(el("b",null,o[2]));b.appendChild(el("small",null,o[3]));
+  [["visit","🚗 ← 🏡","גל מגיע אליכם","לבית שלכם, ביבנה בלבד","כל ימות השבוע, חוץ משבת"],["home","🏠","אתם מגיעים לגל","לבית של גל ביבנה","שישי "+LTR(hm(HOME_FRI_FROM)+"–"+hm(HOME_FRI_TO))+" (תספורת גבר / ילד) + יומיים מרוכזים בחודש"]].forEach(function(o){
+    var on=where===o[0],b=el("button","wc"+(on?" on":""));b.type="button";b.setAttribute("aria-pressed",on?"true":"false");
+    b.appendChild(el("span","wi",o[1]));b.appendChild(el("b",null,o[2]));b.appendChild(el("small",null,o[3]));b.appendChild(el("span","wt",o[4]));if(on)b.appendChild(el("span","wk","✓ נבחר"));
     b.onclick=function(){where=o[0];day=null;slot=null;if(ext){ext.day=null;ext.slot=null}if(svc&&svc.id==="0-2")svc.dur=where==="home"?15:30;render()};wr.appendChild(b)});
   app.appendChild(wr);
-  var up=HOME_DATES.filter(function(s){return s>=ds(new Date())}).sort().slice(0,2).map(function(s){var p=s.split("-");return p[2]+"/"+p[1]}),upt=up.length?"בימים המרוכזים הקרובים: "+up.join(", ")+" ובימי שישי":"בימי שישי";
-  app.appendChild(el("p","mut",where==="visit"?"ההגעה לבית הלקוח/ה היא רק ביבנה. גרים מחוץ ליבנה? אפשר להגיע אליי הביתה: בחרו ״אצלי בבית״ ("+upt+" מ־"+hm(HOME_FRI_FROM)+").":"קבלה בבית ביבנה: "+upt+" מ־"+hm(HOME_FRI_FROM)+" עד "+hm(HOME_FRI_TO)+". בימי שישי: תספורת גבר / ילד (כולל ילד עד גיל 5) בלבד."));
+  var up=HOME_DATES.filter(function(s){return s>=ds(new Date())}).sort().slice(0,2).map(function(s){var p=s.split("-");return p[2]+"/"+p[1]}),upt=up.length?"בימים המרוכזים הקרובים: "+up.map(LTR).join(", ")+" ובימי שישי":"בימי שישי";
+  var wn=el("div","wnote");wn.setAttribute("role","status");
+  if(where==="visit"){wn.appendChild(el("b",null,"📍 גל מגיע אליכם"));wn.appendChild(el("span",null,"בסוף ההזמנה תמלאו את הכתובת שלכם ביבנה. גרים מחוץ ליבנה? אפשר להגיע לגל הביתה: בחרו ״אתם מגיעים לגל״ ("+upt+" מ־"+hm(HOME_FRI_FROM)+")."))}
+  else{wn.appendChild(el("b",null,"📍 אתם מגיעים לגל, ביבנה"));wn.appendChild(el("span",null,"קבלה בבית: "+upt+" מ־"+hm(HOME_FRI_FROM)+" עד "+hm(HOME_FRI_TO)+" (בימי שישי: תספורת גבר / ילד בלבד). הכתובת המדויקת תישלח אליכם בוואטסאפ אחרי קביעת התור."))}
+  app.appendChild(wn);
   if(!svc){try{var lt=JSON.parse(localStorage.getItem("g_last")||"null");if(lt&&/^\d-\d+$/.test(lt.id)){var li=lt.id.split("-"),ls=SERVICES[+li[0]]&&SERVICES[+li[0]][1][+li[1]];
    if(ls){var lb=el("button","again","🔁 הזמנה חוזרת: "+ls[0]);lb.type="button";lb.onclick=function(){where=lt.w==="home"?"home":"visit";svc={id:lt.id,name:ls[0],price:ls[1],dur:DU(+li[0],+li[1],ls),bname:ls[0],base:ls[1]};addons=[];ext=null;slot=null;day=null;render();window.scrollTo(0,document.body.scrollHeight*0.35)};app.appendChild(lb)}}}catch(e){}}
   app.appendChild(el("h2",null,"שירותים ומחירים"));
@@ -284,7 +287,7 @@ function render0(){
       b.onclick=function(){var y=window.scrollY,k=addons.indexOf(i);if(k>=0)addons.splice(k,1);else addons.push(i);applyAdd();render();window.scrollTo(0,y)};ar.appendChild(b)});
     app.appendChild(ar)}
   app.appendChild(el("h2",null,"יום"));
-  if(where==="home"&&svc&&svc.dur>(HOME_FRI_TO-HOME_FRI_FROM)*60)app.appendChild(el("p","mut","בימי שישי אצלי בבית (מ־"+hm(HOME_FRI_FROM)+" עד "+hm(HOME_FRI_TO)+") מקבלים שירותים עד "+((HOME_FRI_TO-HOME_FRI_FROM))+" שעות. לשירות הזה אפשר לבחור בימים המרוכזים."));
+  if(where==="home"&&svc&&svc.id!=="0-2"&&svc.id!=="0-3")app.appendChild(el("p","mut","בימי שישי אצל גל בבית מקבלים רק תספורת גבר / ילד (כולל ילד עד גיל 5). לשאר השירותים אפשר לבחור בימים המרוכזים."));
   var ms=[];days.forEach(function(d){var k=ds(d).slice(0,7);if(ms.indexOf(k)<0)ms.push(k)});var mon=day.slice(0,7);
   if(ms.length>1){var mtb=el("div","mtabs");ms.forEach(function(k){var mb=el("button","mt"+(k===mon?" on":""),MONH[+k.slice(5)-1]);mb.type="button";mb.onclick=function(){var f=days.filter(function(d){return ds(d).slice(0,7)===k})[0];if(f){day=ds(f);slot=null;render()}};mtb.appendChild(mb)});app.appendChild(mtb)}
   var dr=el("div","cal"),avl={};days.forEach(function(d){avl[ds(d)]=d});
