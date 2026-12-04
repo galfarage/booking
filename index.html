@@ -485,8 +485,17 @@ fix();try{new MutationObserver(fix).observe(document.body,{childList:true,subtre
 try{document.getElementById("cy").textContent=new Date().getFullYear()}catch(e){}
 var PROMO=""; // כתבו כאן הודעת מבצע, למשל "מבצע החודש: 10% הנחה על צבע". השאירו ריק כדי להסתיר
 (function(){var pr=document.getElementById("promo");if(PROMO){pr.textContent=PROMO;pr.hidden=false;document.body.insertBefore(pr,document.body.firstChild)}
-var b=document.getElementById("stk");function chk(){var n=document.getElementById("nm"),y=window.scrollY>500,vis=false;if(n){var r=n.getBoundingClientRect();vis=r.top<window.innerHeight&&r.bottom>0}b.hidden=!(y&&!vis)}
-window.addEventListener("scroll",chk,{passive:true});b.onclick=function(){var n=document.getElementById("nm");if(n)n.scrollIntoView({behavior:"smooth",block:"center"})};chk()})();
+var b=document.getElementById("stk");
+function nxt(){var q=function(t){var h=document.querySelectorAll("#app h2");for(var i=0;i<h.length;i++)if(h[i].textContent.trim()===t)return h[i];return null};
+ if(typeof svc==="undefined"||!svc)return{l:"👆 בחרו שירות",e:document.querySelector("#app .cat")||document.getElementById("app"),b:"start"};
+ if(typeof slot==="undefined"||!slot)return{l:"📅 בחרו יום ושעה",e:q("יום")||q("שעה"),b:"start"};
+ if(typeof ext!=="undefined"&&ext&&(!ext.day||!ext.slot)&&document.querySelector("#app .ext"))return{l:"💇‍♀️ בחרו יום ושעה ל"+ext.n,e:document.querySelector("#app .ext"),b:"start"};
+ return{l:"✅ להמשך: פרטים ושליחה",e:document.getElementById("nm"),b:"center"}}
+function chk(){var n=document.getElementById("nm"),y=window.scrollY>500,vis=false;if(n){var r=n.getBoundingClientRect();vis=r.top<window.innerHeight&&r.bottom>0}var t=nxt();b.textContent=t.l;b.hidden=!(y&&!vis)}
+window.addEventListener("scroll",chk,{passive:true});
+b.onclick=function(){var t=nxt();if(t.e)t.e.scrollIntoView({behavior:"smooth",block:t.b})};
+try{new MutationObserver(chk).observe(document.getElementById("app"),{childList:true})}catch(e){}
+chk()})();
 </script>
 <button id="a11b" type="button" aria-label="תפריט נגישות" aria-expanded="false" title="נגישות">♿</button>
 <div id="a11p" role="dialog" aria-label="הגדרות נגישות" hidden>
