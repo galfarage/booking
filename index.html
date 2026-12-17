@@ -374,10 +374,13 @@ function showCal(d,t,dur,nme,loc){var m=document.getElementById("msg");if(!m)ret
   function f(x){return x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+"T"+pad(x.getHours())+pad(x.getMinutes())+"00"}
   var a=new Date(d+"T"+t+":00"),b=new Date(a.getTime()+dur*60000),title=nme+" – גל פרג׳";
   var g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&dates="+f(a)+"/"+f(b)+"&location="+encodeURIComponent(loc||"")+"&details="+encodeURIComponent("התור מאושר אחרי תשובה מגל בוואטסאפ");
-  var ics="BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:"+f(a)+"\nDTEND:"+f(b)+"\nSUMMARY:"+title+"\nLOCATION:"+(loc||"")+"\nEND:VEVENT\nEND:VCALENDAR";
+  function ce(t){return String(t||"").replace(/[\\;,]/g,"\\$&").replace(/\r?\n/g,"\\n")}
+  var stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Gal Farage//Booking//HE","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:"+Date.now()+"-"+f(a)+"@galfarage","DTSTAMP:"+stamp,"DTSTART:"+f(a),"DTEND:"+f(b),"SUMMARY:"+ce(title),"LOCATION:"+ce(loc),"DESCRIPTION:"+ce("התור מאושר אחרי תשובה מגל בוואטסאפ"),"BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+ce("תזכורת: תור אצל גל פרג׳ בעוד שעה"),"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   var l1=el("a","wa","📅 הוספה ליומן גוגל");l1.href=g;l1.target="_blank";l1.rel="noopener noreferrer";
-  var l2=el("a","wa","📅 יומן אפל / אאוטלוק");l2.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);l2.download="gal-appointment.ics";
-  m.appendChild(document.createElement("br"));m.appendChild(l1);m.appendChild(document.createTextNode(" "));m.appendChild(l2)}
+  var l2=el("a","wa","📅 יומן אפל / אאוטלוק");l2.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);
+  l2.onclick=function(ev){try{var u=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));ev.preventDefault();var x=document.createElement("a");x.href=u;x.style.display="none";document.body.appendChild(x);x.click();setTimeout(function(){document.body.removeChild(x);URL.revokeObjectURL(u)},4000)}catch(e){}};
+  m.appendChild(document.createElement("br"));m.appendChild(l1);m.appendChild(document.createTextNode(" "));m.appendChild(l2);m.appendChild(el("p","mut","באייפון, אם יומן אפל לא נפתח: פתחו את האתר בספארי (לא מתוך וואטסאפ או אינסטגרם), או השתמשו ב״יומן גוגל״."))}
 function say(t,bad){var m=document.getElementById("msg");if(m){m.textContent=t;m.className="msg"+(bad?" err":"")}}
 function book(){
   var nm=document.getElementById("nm").value.trim(),ph=document.getElementById("ph").value.trim();
@@ -412,8 +415,8 @@ function book(){
   var g=window.GFB;if(!g||!g.ok){go();return}
   var ks=keysFor(slot,svc.dur||30),ap={date:day,time:slot,name:nm,phone:ph,svc:svc.name,price:String(svc.price),dur:svc.dur||30,where:where,addr:adr,code:code,dep:hl,prods:cartTxt().replace(/^\n🛍️ מוצרים להביא לתור: /,""),note:E?"בנוסף: "+E.n+" ב־"+E.day.split("-").reverse().join("/")+" "+E.slot:""};
   say("שומר את התור…");
-  var done=false,tm=setTimeout(function(){if(!done){done=true;go()}},9000);
-  g.book(ap,ks,tok).catch(function(e){if(tok&&e&&e.code==="permission-denied"){tok="";return g.book(ap,ks)}throw e}).then(function(id){if(done)return;done=true;clearTimeout(tm);go(true,id);if(E)bookExt(g)}).catch(function(e){if(done)return;done=true;clearTimeout(tm);
+  var done=false,tm=setTimeout(function(){if(!done){done=true;go()}},20000);
+  g.book(ap,ks,tok).catch(function(e){if(tok&&e&&e.code==="permission-denied"){tok="";return g.book(ap,ks)}throw e}).then(function(id){if(done){go(true,id);if(E)bookExt(g);return}done=true;clearTimeout(tm);go(true,id);if(E)bookExt(g)}).catch(function(e){if(done)return;done=true;clearTimeout(tm);
     if(g.live&&e&&e.code==="permission-denied"){slot=null;render();say("מצטערים, השעה הזו נתפסה הרגע. בחרו שעה אחרת.",1)}else go()});
 }
 render();
