@@ -391,6 +391,7 @@ function render0(){
   app.appendChild(n);app.appendChild(p);
   if(where==="visit"){var ad=el("input");ad.placeholder="כתובת ביבנה להגעה";ad.id="ad";var sa={};try{sa=JSON.parse(localStorage.getItem("g_addr")||"{}")||{}}catch(e){sa={}}ad.value=sa.a||"";app.appendChild(ad);var fr=el("div","fd");var fl=el("input");fl.placeholder="קומה";fl.id="fl";fl.value=sa.f||"";var dr2=el("input");dr2.placeholder="מספר דלת";dr2.id="dd";dr2.value=sa.d||"";fr.appendChild(fl);fr.appendChild(dr2);app.appendChild(fr);var bc=el("input");bc.placeholder="קוד כניסה לבניין (אם יש)";bc.id="bc";bc.value=sa.c||"";app.appendChild(bc)}
   if(svc&&svc.id.charAt(0)==="3")app.appendChild(payBox());
+  (function(){var pl=el("p","mut");pl.setAttribute("style","margin:10px 0 2px;font-size:13px;line-height:1.6");pl.textContent="📌 שינוי ביטול: שינוי תאריך אפשרי עד 4 ימים לפני התור, ישירות באתר. "+(svc&&svc.id.charAt(0)==="3"?"ביטול מוחלט של תור גוונים: אין החזר על המקדמה. ":"")+"לשינוי דחוף אפשר לפנות לגל בוואטסאפ.";pl.textContent=pl.textContent.replace("שינוי ביטול","מדיניות שינויים וביטולים");app.appendChild(pl)})();
   app.appendChild(lgLine("בלחיצה על ״שליחת בקשה לתור״ אתם מסכימים שהפרטים יישמרו וישמשו לקביעת התור, לתזכורות וליצירת קשר בענייני התור, בהתאם ל"));
   var g=el("button","go","שליחת בקשה לתור");g.id="go";g.onclick=book;app.appendChild(g);
   app.appendChild(el("div","msg")).id="msg";
@@ -722,6 +723,14 @@ function custAll(){var m={};A.forEach(function(a){var dg=String(a.phone||"").rep
 function custBox(){var box=h("div","ap"),all=custAll(),tg=h("button","pri","👥 הלקוחות שלי ("+all.length+")"+(custOpen?" ▴":" ▾"));
  tg.onclick=function(){custOpen=!custOpen;main()};box.appendChild(tg);
  if(!custOpen)return box;
+ var ex=h("button",null,"⬇️ ייצוא רשימת הלקוחות לקובץ");ex.type="button";ex.style.cssText="margin-top:10px;width:100%";
+ ex.onclick=function(){function c(v){v=String(v==null?"":v).replace(/[\r\n]+/g," ");if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+  var rows=[["שם","טלפון","כתובת","מספר תורים","תור אחרון","הערות"]];
+  custAll().forEach(function(x){var lt=x.last?x.last.slice(0,10).split("-").reverse().join("/"):"";rows.push([x.name,x.phone,x.visit?x.addr:"מגיע/ה אליי",x.n,lt,x.note||""])});
+  var csv="\ufeff"+rows.map(function(r){return r.map(c).join(",")}).join("\r\n"),nm="customers-"+ds(new Date())+".csv";
+  try{var bl=new Blob([csv],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=nm;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},4000)}
+  catch(e){window.open("data:text/csv;charset=utf-8,"+encodeURIComponent(csv))}};
+ box.appendChild(ex);
  var q=h("input");q.type="search";q.placeholder="חיפוש לפי שם או טלפון";q.value=custQ;q.style.cssText="width:100%;margin-top:10px";box.appendChild(q);
  var ls=h("div",null,"");box.appendChild(ls);
  function draw(){ls.textContent="";var t=custQ.trim().toLowerCase(),td=t.replace(/\D/g,""),n=0;
@@ -749,6 +758,13 @@ function main(){
  var tp=h("div","bar"),x=top();tp.appendChild(x);
  if(fb){var so=h("button",null,"יציאה");so.onclick=function(){G().signOut();fb=false;O.hidden=true};tp.appendChild(so)}
  var ad=h("button","pri","➕ הוספת תור");ad.onclick=function(){editId=null;form({date:sel||ds(new Date())})};tp.appendChild(ad);O.appendChild(tp);
+ (function(){var t0=ds(new Date()),np=A.filter(function(z){return z.status==="pending"&&z.date>=t0}).length,nr=fb?RV.filter(function(z){return !z.ok}).length:0,nw=fb?WL.filter(function(z){return z.date>=t0}).length:0,n=np+nr+nw;
+  var bn=h("button",null,"");bn.type="button";bn.setAttribute("role","status");
+  bn.style.cssText="display:block;width:100%;text-align:right;margin:10px 0;padding:12px 14px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--ac);"+(n?"background:var(--ac);color:var(--acfg)":"background:var(--card);color:var(--fg)");
+  var pr=[];if(np)pr.push(np+" בקשות תור ממתינות לאישור");if(nr)pr.push(nr+" ביקורות לאישור");if(nw)pr.push(nw+" ברשימת המתנה");
+  bn.textContent=n?"🔔 "+pr.join(" · "):"✅ אין בקשות ממתינות";
+  bn.onclick=function(){var e=document.getElementById("pnb")||O.querySelector(".ap:nth-of-type(2)");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})};
+  O.appendChild(bn);try{var ab=document.getElementById("admb");ab.textContent=n?"🗝 "+n:"🗝";ab.setAttribute("aria-label","כניסה לניהול"+(n?", "+n+" ממתינים":""))}catch(e){}})();
  O.appendChild(custBox());
  O.appendChild(h("h2",null,"יומן תורים"));
  [[1,"🔔 תזכורות למחר"],[2,"🔔 תזכורות בעוד יומיים"]].forEach(function(rm){var tmw=new Date();tmw.setDate(tmw.getDate()+rm[0]);var ts=ds(tmw),tl=A.filter(function(z){return z.date===ts&&z.status!=="cancelled"}).sort(function(a,b){return a.time<b.time?-1:1});
@@ -756,7 +772,7 @@ function main(){
   tl.forEach(function(a){var u=waUrl(a),r=h("div",null,"");r.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px";r.appendChild(h("span",null,a.time+" · "+a.name));
    if(u){var l=h("a",null,"📲 שלח תזכורת");l.href=u;l.target="_blank";l.rel="noopener noreferrer";l.style.cssText="background:var(--ac);color:var(--acfg);padding:7px 12px;border-radius:10px;font-weight:700;text-decoration:none;white-space:nowrap";r.appendChild(l)}else r.appendChild(h("small",null,"אין טלפון"));tb.appendChild(r)});O.appendChild(tb)}});
  var pn=A.filter(function(z){return z.status==="pending"&&z.date>=ds(new Date())}).sort(function(a,b){return(a.date+a.time)<(b.date+b.time)?-1:1});
- if(pn.length){var pb2=h("div","ap");pb2.appendChild(h("b",null,"⏳ ממתינים לאישור ("+pn.length+")"));
+ if(pn.length){var pb2=h("div","ap");pb2.id="pnb";pb2.appendChild(h("b",null,"⏳ ממתינים לאישור ("+pn.length+")"));
   pn.forEach(function(a){var r=h("div",null,"");r.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px";
    var sp=h("span",null,fd(a.date)+" · "+a.time+" · "+a.name);r.appendChild(sp);
    var ab=h("button","pri","✅ אשר");ab.onclick=function(){approve(a)};r.appendChild(ab);pb2.appendChild(r)});O.appendChild(pb2)}
