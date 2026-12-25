@@ -410,8 +410,9 @@ function showCal(d,t,dur,nme,loc){var m=document.getElementById("msg");if(!m)ret
   l2.onclick=function(ev){try{var u=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));ev.preventDefault();var x=document.createElement("a");x.href=u;x.style.display="none";document.body.appendChild(x);x.click();setTimeout(function(){document.body.removeChild(x);URL.revokeObjectURL(u)},4000)}catch(e){}};
   m.appendChild(document.createElement("br"));m.appendChild(l1);m.appendChild(document.createTextNode(" "));m.appendChild(l2);m.appendChild(el("p","mut","באייפון, אם יומן אפל לא נפתח: פתחו את האתר בספארי (לא מתוך וואטסאפ או אינסטגרם), או השתמשו ב״יומן גוגל״."))}
 window.gping=function(t){var U="https://ntfy.sh/galfarage-5ab5a306c4d3adc4";function img(){try{(new Image()).src=U+"/publish?message="+encodeURIComponent(t)}catch(e){}}
- try{if(navigator.sendBeacon&&navigator.sendBeacon(U,t))return}catch(e){}
- try{fetch(U,{method:"POST",body:t,keepalive:true}).catch(img)}catch(e){img()}};
+ function direct(){try{if(navigator.sendBeacon&&navigator.sendBeacon(U,t))return}catch(e){}
+ try{fetch(U,{method:"POST",body:t,keepalive:true}).catch(img)}catch(e){img()}}
+ try{fetch("/api/notify",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:t,keepalive:true}).then(function(r){if(!r.ok)direct()}).catch(direct)}catch(e){direct()}};
 function say(t,bad){var m=document.getElementById("msg");if(m){m.textContent=t;m.className="msg"+(bad?" err":"")}}
 function book(){
   var nm=document.getElementById("nm").value.trim(),ph=document.getElementById("ph").value.trim();
