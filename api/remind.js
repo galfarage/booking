@@ -26,7 +26,7 @@ module.exports = async function (req, res) {
       body: JSON.stringify({ email: ADMIN_EMAIL, password: pass, returnSecureToken: true })
     });
     var lj = await lr.json();
-    if (!lj.idToken) { res.status(500).send("login failed"); return; }
+    if (!lj.idToken) { res.status(500).send("login failed: " + ((lj && lj.error && lj.error.message) || "unknown") + " (password length " + pass.length + ")"); return; }
 
     var qr = await fetch("https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents:runQuery", {
       method: "POST",
