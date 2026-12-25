@@ -404,7 +404,7 @@ function showCal(d,t,dur,nme,loc){var m=document.getElementById("msg");if(!m)ret
   var g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&dates="+f(a)+"/"+f(b)+"&location="+encodeURIComponent(loc||"")+"&details="+encodeURIComponent("התור מאושר אחרי תשובה מגל בוואטסאפ");
   function ce(t){return String(t||"").replace(/[\\;,]/g,"\\$&").replace(/\r?\n/g,"\\n")}
   var stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
-  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Gal Farage//Booking//HE","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:"+Date.now()+"-"+f(a)+"@galfarage","DTSTAMP:"+stamp,"DTSTART:"+f(a),"DTEND:"+f(b),"SUMMARY:"+ce(title),"LOCATION:"+ce(loc),"DESCRIPTION:"+ce("התור מאושר אחרי תשובה מגל בוואטסאפ"),"BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+ce("תזכורת: תור אצל גל פרג׳ בעוד שעה"),"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Gal Farage//Booking//HE","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:"+Date.now()+"-"+f(a)+"@galfarage","DTSTAMP:"+stamp,"DTSTART:"+f(a),"DTEND:"+f(b),"SUMMARY:"+ce(title),"LOCATION:"+ce(loc),"DESCRIPTION:"+ce("התור מאושר אחרי תשובה מגל בוואטסאפ"),"BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:"+ce("תזכורת: מחר יש לך תור אצל גל פרג׳"),"END:VALARM","BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+ce("תזכורת: תור אצל גל פרג׳ בעוד שעה"),"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   var l1=el("a","wa","📅 הוספה ליומן גוגל");l1.href=g;l1.target="_blank";l1.rel="noopener noreferrer";
   var l2=el("a","wa","📅 יומן אפל / אאוטלוק");l2.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);
   l2.onclick=function(ev){try{var u=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));ev.preventDefault();var x=document.createElement("a");x.href=u;x.style.display="none";document.body.appendChild(x);x.click();setTimeout(function(){document.body.removeChild(x);URL.revokeObjectURL(u)},4000)}catch(e){}};
@@ -639,7 +639,7 @@ function waNum(a){var n=(a.phone||"").replace(/\D/g,"");if(!n)return null;if(n.i
 function placeOf(a){return a.place||[a.addr,a.code?"קוד "+a.code:""].filter(Boolean).join(" · ")||(a.where==="home"?"אצל גל ביבנה":"")}
 function waOk(a){var n=waNum(a);if(!n)return null;var d=new Date(a.date+"T00:00:00"),dn=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][d.getDay()];
  var base=location.href.split("?")[0].split("#")[0],pl=placeOf(a);
- var txt="היי "+a.name+", התור שלך אצל גל פרג׳ אושר ✅\n\n📅 יום "+dn+" "+fd(a.date)+" בשעה "+a.time+(a.svc?"\n💇 "+a.svc:"")+(a.price?"\n💰 מחיר: ₪"+a.price:"")+(pl?"\n📍 "+pl:"")+(a.prods?"\n🛍️ מוצרים להביא: "+a.prods:"")+(a.dep?"\n💳 מקדמה ₪150: אם עוד לא שולמה, נא לשלוח אסמכתא":"")+"\n\nלשינוי או ביטול פשוט השיבו לי כאן 🙏\nאפשר לראות את התור כאן: "+base+"?t="+a.id+"\nמחכה לראות אותך!";
+ var txt="היי "+a.name+", התור שלך אצל גל פרג׳ אושר ✅\n\n📅 יום "+dn+" "+fd(a.date)+" בשעה "+a.time+(a.svc?"\n💇 "+a.svc:"")+(a.price?"\n💰 מחיר: ₪"+a.price:"")+(pl?"\n📍 "+pl:"")+(a.where==="home"?"\n⏰ נא להגיע בזמן ולא לאחר 🙏":"")+(a.prods?"\n🛍️ מוצרים להביא: "+a.prods:"")+(a.dep?"\n💳 מקדמה ₪150: אם עוד לא שולמה, נא לשלוח אסמכתא":"")+"\n\nלשינוי או ביטול פשוט השיבו לי כאן 🙏\nאפשר לראות את התור כאן: "+base+"?t="+a.id+"\nמחכה לראות אותך!";
  return "https://wa.me/"+n+"?text="+encodeURIComponent(txt)}
 function approve(a){
  if(fb){G().setStatus(a,"approved").catch(function(){alert("האישור נכשל, נסה שוב")});return}
@@ -894,7 +894,7 @@ function pop(d,id){
  if(document.getElementById("mym"))return;
  var o=el("div","mym"),c=el("div","mymc");o.id="mym";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
  c.appendChild(el("h2",null,"🎉 התור שלך אושר!"));
- [["📅",fd(d.date)+" · "+d.time],["💇",d.svc],["💰",d.price?"₪"+d.price:""],["📍",d.place],["🛍️",d.prods?"מוצרים להביא: "+d.prods:""]].forEach(function(r){if(r[1]){var x=el("div","pr");x.appendChild(el("span",null,r[0]));x.appendChild(el("b",null,r[1]));c.appendChild(x)}});
+ [["📅",fd(d.date)+" · "+d.time],["💇",d.svc],["💰",d.price?"₪"+d.price:""],["📍",d.place],["⏰",/אצל גל/.test(d.place||"")?"נא להגיע בזמן ולא לאחר":""],["🛍️",d.prods?"מוצרים להביא: "+d.prods:""]].forEach(function(r){if(r[1]){var x=el("div","pr");x.appendChild(el("span",null,r[0]));x.appendChild(el("b",null,r[1]));c.appendChild(x)}});
  c.appendChild(el("p",null,"מחכים לראות אותך! לשינוי או ביטול אפשר לשלוח לגל הודעה בוואטסאפ."));
  var w=el("a","wb","💬 הודעה לגל בוואטסאפ");w.href="https://wa.me/972549713914";w.target="_blank";w.rel="noopener noreferrer";c.appendChild(w);
  var b=el("button","cl","הבנתי, תודה");b.type="button";b.onclick=function(){o.remove()};c.appendChild(b);
@@ -938,7 +938,7 @@ function draw(){
   if(d===0){c.appendChild(el("b",null,"התור לא נמצא"));c.appendChild(el("span",null,"ייתכן שהתור בוטל או שונה. לשאלות אפשר לפנות לגל בוואטסאפ."))}
   else{if(d.date<t)return;c.appendChild(el("b",null,fd(d.date)+" · "+d.time));if(d.svc)c.appendChild(el("span",null,d.svc));
    c.appendChild(el("span",d.status==="approved"?"ok":null,d.status==="approved"?"✅ התור אושר. מחכים לך!":d.status==="cancelled"?"❌ התור בוטל. אפשר לקבוע תור חדש בכל עת.":"⏳ ממתין לאישור של גל. כאן יופיע עדכון ברגע שהתור יאושר."));
-   if(d.status==="approved"){if(d.price)c.appendChild(el("span",null,"💰 ₪"+d.price));if(d.place)c.appendChild(el("span",null,"📍 "+d.place));if(d.prods)c.appendChild(el("span",null,"🛍️ "+d.prods))}}
+   if(d.status==="approved"){if(d.price)c.appendChild(el("span",null,"💰 ₪"+d.price));if(d.place)c.appendChild(el("span",null,"📍 "+d.place));if(/אצל גל/.test(d.place||""))c.appendChild(el("span",null,"⏰ נא להגיע בזמן ולא לאחר"));if(d.prods)c.appendChild(el("span",null,"🛍️ "+d.prods))}}
   var mt=null;try{mt=(JSON.parse(localStorage.getItem("g_chg")||"{}"))[id]||null}catch(e){}
   var mw=el("div","mw"),x=el("button","x","⋯"),mn=el("div","mn");x.type="button";x.setAttribute("aria-label","אפשרויות התור");x.setAttribute("aria-haspopup","true");mn.hidden=true;
   if(mt&&d&&d!==0&&d.status!=="cancelled"){var mv=el("button",null,"🔄 שינוי מועד התור");mv.type="button";mv.onclick=function(){mn.hidden=true;openMove(id,d,mt)};mn.appendChild(mv)}
