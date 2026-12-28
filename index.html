@@ -55,7 +55,7 @@ h1{font-weight:600;letter-spacing:.04em}h2{color:var(--ac);letter-spacing:.06em}
 .it{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--bd);background:none;text-align:right}
 .it .tx{flex:1}.it b{display:block;font-weight:500;line-height:1.35}.it small{color:var(--mut)}
 .it .pr{color:var(--ac);font-weight:700;white-space:nowrap}
-.it.sel{background:var(--ac);color:var(--acfg)}.it.sel small,.it.sel .pr{color:inherit}
+.it.sel{background:var(--ac);color:var(--acfg);position:relative;z-index:1;border-radius:10px;animation:selglow 2.8s ease-in-out infinite}@keyframes selglow{0%,100%{box-shadow:0 0 0 1px var(--ac),0 0 3px 0 var(--ac)}50%{box-shadow:0 0 0 2px var(--ac),0 0 14px 3px var(--ac)}}@media (prefers-reduced-motion:reduce){.it.sel{animation:none;box-shadow:0 0 0 2px var(--ac)}}.it.sel small,.it.sel .pr{color:inherit}
 .chosen{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding:12px 14px;border:1px solid var(--ac);border-radius:12px;color:var(--ac)}
 .gnote{margin:0;padding:10px 14px;color:var(--ac);font-size:14px;border-top:1px solid var(--bd)}
 .adds{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -348,7 +348,7 @@ function render0(){
      wf.appendChild(wn);wf.appendChild(wp);wf.appendChild(wq);wf.appendChild(lgLine("בהצטרפות אתם מאשרים את"));wf.appendChild(sb);wf.appendChild(wm);wb.appendChild(wf)}}
    app.appendChild(wb)}
   if(svc&&EXTS[svc.id]){var eb=el("div","ext");eb.appendChild(el("b",null,"💇‍♀️ תרצי להוסיף גם פן או תספורת?"));
-   eb.appendChild(el("p","mut","זה תור נפרד אחרי שהצבע מוכן (פן או תספורת חצי שעה, שניהם יחד שעה): אפשר באותו יום אחרי זמן הצבע או ביום אחר."));
+   eb.appendChild(el("p","mut","זה תור נפרד אחרי שהצבע מוכן (פן או תספורת חצי שעה, שניהם יחד שעה). אפשר לקבוע אותו רק באותו יום של הצבע, אחרי זמן הצבע."));
    var eo=el("div","adds");EO.forEach(function(o){var on=ext&&ext.sel.indexOf(o.n)>=0,b=el("button","add"+(on?" on":""),(on?"✓ ":"+ ")+o.n+" "+LTR("₪"+(o.lo===o.hi?o.lo:o.lo+"–"+o.hi))+" · חצי שעה");b.type="button";
     b.onclick=function(){var y=window.scrollY;if(!ext)ext={sel:[],day:null,slot:null,mon:null};var i=ext.sel.indexOf(o.n);if(i>=0)ext.sel.splice(i,1);else ext.sel.push(o.n);if(!ext.sel.length)ext=null;else{extSet(ext);ext.slot=null}render();window.scrollTo(0,y)};eo.appendChild(b)});eb.appendChild(eo);
    if(ext){var xb=el("div","xs");xb.setAttribute("role","status");var bp=parseInt(String(svc.price),10)||0,tl=bp+ext.lo,th2=bp+ext.hi;
@@ -356,21 +356,18 @@ function render0(){
     var tt=el("div","xr xt");tt.appendChild(el("span",null,"סה״כ כולל הצבע"));tt.appendChild(el("b",null,LTR("₪"+(tl===th2?tl:tl+"–"+th2))));xb.appendChild(tt);eb.appendChild(xb)}
    if(ext){
     if(!day||!slot)eb.appendChild(el("p","mut","בחרו קודם יום ושעה לצבע למעלה, ואז אפשר לבחור את ה"+ext.n+"."));
-    else{var emin=+slot.slice(0,2)*60+ +slot.slice(3)+({"2-0":90,"2-1":90}[svc.id]||svc.dur||30),es={id:ext.sid,dur:ext.d};
+    else{var emin=+slot.slice(0,2)*60+ +slot.slice(3)+({"2-0":90,"2-1":90}[svc.id]||svc.dur||30),es={id:ext.sid,dur:ext.d};if(ext.day!==day){ext.day=day;ext.slot=null}
      if(ext.day&&ext.day<day){ext.day=null;ext.slot=null}
      if(ext.slot&&ext.day===day&&(+ext.slot.slice(0,2)*60+ +ext.slot.slice(3))<emin)ext.slot=null;
      if(ext.slot&&kk(ext.day,ext.slot,ext.d).some(function(x){return taken[x]}))ext.slot=null;
-     var eav={},ems=[];withS(es,dayList).forEach(function(d){var k=ds(d);if(k<day)return;if(k===day&&emin+ext.d>closeFor(k)*60)return;eav[k]=1;var q=k.slice(0,7);if(ems.indexOf(q)<0)ems.push(q)});
-     if(!ems.length)eb.appendChild(el("p","mut","אין כרגע ימים פנויים להוספה. אפשר לפנות לגל בוואטסאפ."));
-     else{if(!ext.mon||ems.indexOf(ext.mon)<0)ext.mon=ext.day&&ems.indexOf(ext.day.slice(0,7))>=0?ext.day.slice(0,7):ems[0];
-      if(ems.length>1){var et=el("div","mtabs");ems.forEach(function(q){var mb=el("button","mt"+(q===ext.mon?" on":""),MONH[+q.slice(5)-1]);mb.type="button";mb.onclick=function(){ext.mon=q;render()};et.appendChild(mb)});eb.appendChild(et)}
-      calGrid(eb,ext.mon,eav,ext.day,function(k){ext.day=k;ext.slot=null;render()});
-      if(ext.day){var esr=el("div","slots");esr.style.marginTop="10px";var nowx=new Date();
-       for(var m=openFor(ext.day)*60;m+ext.d<=closeFor(ext.day)*60;m+=STEP){(function(m){var t=pad(Math.floor(m/60))+":"+pad(m%60),b=el("button","slot"+(ext.slot===t?" on":""),t);
-        b.type="button";b.disabled=(ext.day===day&&m<emin)||new Date(ext.day+"T"+t+":00")<nowx||kk(ext.day,t,ext.d).some(function(x){return taken[x]});
+     ext.mon=day.slice(0,7);
+     if(emin+ext.d>closeFor(day)*60)eb.appendChild(el("p","mut","אין כרגע שעה פנויה באותו יום להוספת "+ext.n+". אפשר לפנות לגל בוואטסאפ."));
+     else{var esr=el("div","slots");esr.style.marginTop="10px";var nowx=new Date();
+       for(var m=openFor(day)*60;m+ext.d<=closeFor(day)*60;m+=STEP){(function(m){var t=pad(Math.floor(m/60))+":"+pad(m%60),b=el("button","slot"+(ext.slot===t?" on":""),t);
+        b.type="button";b.disabled=m<emin||new Date(day+"T"+t+":00")<nowx||kk(day,t,ext.d).some(function(x){return taken[x]});
         b.onclick=function(){ext.slot=t;render()};esr.appendChild(b)})(m)}
-       withS(es,function(){return 0});eb.appendChild(esr)}
-      eb.appendChild(el("p","mut",ext.day&&ext.slot?"✅ "+ext.n+": "+ext.day.split("-").reverse().join("/")+" בשעה "+ext.slot+" · ₪"+ext.p:"בחרו יום ושעה ל"+ext.n+(ext.day===day||!ext.day?" (באותו יום, מ־"+pad(Math.floor(emin/60))+":"+pad(emin%60)+")":"")))}}}
+       withS(es,function(){return 0});eb.appendChild(esr);
+      eb.appendChild(el("p","mut",ext.slot?"✅ "+ext.n+" באותו יום ("+day.split("-").reverse().join("/")+") בשעה "+ext.slot+" · ₪"+ext.p:"בחרו שעה ל"+ext.n+" (באותו יום, מ־"+pad(Math.floor(emin/60))+":"+pad(emin%60)+")"))}}}
    app.appendChild(eb)}
   var nq=0;PRODUCTS.forEach(function(p,i){nq+=cart[i]||0});
   var th=el("button","pt"+(showProds?" open":""));th.type="button";th.appendChild(el("span",null,"🛍️ מוצרים לרכישה (לא חובה)"));if(nq)th.appendChild(el("small",null,nq+" נבחרו"));th.appendChild(el("i",null,showProds?"−":"+"));
@@ -398,7 +395,7 @@ function render0(){
   
 }
 function showWa(t){var m=document.getElementById("msg");if(!m)return;var a=el("a","wa","📲 שליחת ההודעה לגל בוואטסאפ");a.href="https://wa.me/972549713914?text="+encodeURIComponent(t);a.target="_blank";a.rel="noopener noreferrer";m.appendChild(document.createElement("br"));m.appendChild(a);m.appendChild(el("p","mut","גל יחזור אליכם באותו יום עסקים, ברגע שיתפנה."))}
-function showCal(d,t,dur,nme,loc){var m=document.getElementById("msg");if(!m)return;
+function calMk(d,t,dur,nme,loc){
   function f(x){return x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+"T"+pad(x.getHours())+pad(x.getMinutes())+"00"}
   var a=new Date(d+"T"+t+":00"),b=new Date(a.getTime()+dur*60000),title=nme+" – גל פרג׳";
   var g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&dates="+f(a)+"/"+f(b)+"&location="+encodeURIComponent(loc||"")+"&details="+encodeURIComponent("התור מאושר אחרי תשובה מגל בוואטסאפ");
@@ -408,7 +405,9 @@ function showCal(d,t,dur,nme,loc){var m=document.getElementById("msg");if(!m)ret
   var l1=el("a","wa","📅 הוספה ליומן גוגל");l1.href=g;l1.target="_blank";l1.rel="noopener noreferrer";
   var l2=el("a","wa","📅 יומן אפל / אאוטלוק");l2.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);
   l2.onclick=function(ev){try{var u=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));ev.preventDefault();var x=document.createElement("a");x.href=u;x.style.display="none";document.body.appendChild(x);x.click();setTimeout(function(){document.body.removeChild(x);URL.revokeObjectURL(u)},4000)}catch(e){}};
-  m.appendChild(document.createElement("br"));m.appendChild(l1);m.appendChild(document.createTextNode(" "));m.appendChild(l2);m.appendChild(el("p","mut","באייפון, אם יומן אפל לא נפתח: פתחו את האתר בספארי (לא מתוך וואטסאפ או אינסטגרם), או השתמשו ב״יומן גוגל״."))}
+  return{l1:l1,l2:l2}}
+function showCal(d,t,dur,nme,loc){var m=document.getElementById("msg");if(!m)return;var c=calMk(d,t,dur,nme,loc);
+  m.appendChild(document.createElement("br"));m.appendChild(c.l1);m.appendChild(document.createTextNode(" "));m.appendChild(c.l2);m.appendChild(el("p","mut","באייפון, אם יומן אפל לא נפתח: פתחו את האתר בספארי (לא מתוך וואטסאפ או אינסטגרם), או השתמשו ב״יומן גוגל״."))}
 window.gping=function(t){var U="https://ntfy.sh/galfarage-5ab5a306c4d3adc4";function img(){try{(new Image()).src=U+"/publish?message="+encodeURIComponent(t)}catch(e){}}
  function direct(){try{if(navigator.sendBeacon&&navigator.sendBeacon(U,t))return}catch(e){}
  try{fetch(U,{method:"POST",body:t,keepalive:true}).catch(img)}catch(e){img()}}
@@ -942,6 +941,7 @@ function draw(){
    if(d.status==="approved"){if(d.price)c.appendChild(el("span",null,"💰 ₪"+d.price));if(d.place)c.appendChild(el("span",null,"📍 "+d.place));if(/אצל גל/.test(d.place||""))c.appendChild(el("span",null,"⏰ נא להגיע בזמן ולא לאחר"));if(d.prods)c.appendChild(el("span",null,"🛍️ "+d.prods))}}
   var mt=null;try{mt=(JSON.parse(localStorage.getItem("g_chg")||"{}"))[id]||null}catch(e){}
   var mw=el("div","mw"),x=el("button","x","⋯"),mn=el("div","mn");x.type="button";x.setAttribute("aria-label","אפשרויות התור");x.setAttribute("aria-haspopup","true");mn.hidden=true;
+  if(d&&d!==0&&d.status!=="cancelled"){try{var pl0=(d.place||"").split(" · קוד")[0],cc=calMk(d.date,d.time,+d.dur||30,d.svc||"תור",/אצל גל/.test(pl0)?"אצל גל, יבנה":pl0);cc.l1.className="";cc.l2.className="";cc.l1.textContent="📅 הוספה ליומן גוגל";cc.l2.textContent="📅 הוספה ליומן אפל / אאוטלוק";cc.l1.onclick=function(){mn.hidden=true};var o2=cc.l2.onclick;cc.l2.onclick=function(ev){mn.hidden=true;o2(ev)};mn.appendChild(cc.l1);mn.appendChild(cc.l2)}catch(e){}}
   if(mt&&d&&d!==0&&d.status!=="cancelled"){var mv=el("button",null,"🔄 שינוי מועד התור");mv.type="button";mv.onclick=function(){mn.hidden=true;openMove(id,d,mt)};mn.appendChild(mv)}
   if(d&&d!==0&&d.status!=="cancelled"){var ch=el("a",null,mt?"❌ ביטול התור (בוואטסאפ)":"🔄 בקשה לשינוי או ביטול התור"),dd=d.date.split("-").reverse().slice(0,2).join("/");
    ch.href="https://wa.me/972549713914?text="+encodeURIComponent("שלום גל, אשמח "+(mt?"לבטל":"לשנות")+" את התור שלי מיום "+fd(d.date)+" בשעה "+d.time+(d.svc?" ("+d.svc+")":"")+(mt?".":". אפשר לתאם יום או שעה אחרים?"));ch.target="_blank";ch.rel="noopener noreferrer";
