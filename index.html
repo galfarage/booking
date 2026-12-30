@@ -93,7 +93,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 </style></head><body><a class="skip" href="#app">דילוג לתוכן</a><button id="mu" class="mu" type="button">♪ מוזיקה</button>
 <main>
 <header><div class="logo" role="img" aria-label="Gal Farage Hairdresser"></div><div class="yr">מחירון מעודכן לשנת 2027</div><h1>זימון תור</h1>
-<p class="sub">Gal Farage Hairdresser · בחרו שירות, יום ושעה ושלחו בקשה בוואטסאפ. התור מאושר אחרי תשובה.</p></header>
+<p class="sub">Gal Farage Hairdresser · בחרו שירות, יום ושעה וקבעו תור ישירות באתר. השעה נתפסת מיד, והתור מאושר סופית על ידי גל.</p></header>
 <div id="tip" aria-live="polite" style="margin:6px 16px 2px;padding:10px 14px;border:1px solid var(--ac);box-shadow:0 0 0 1px var(--ac);border-radius:14px;background:var(--card);text-align:center;cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center">
 <div id="tipt" style="transition:opacity .5s;font-size:14px;line-height:1.5"></div>
 <small style="color:var(--mut);font-size:11px;margin-top:2px">💡 טיפ לשיער · מקור: האקדמיה האמריקאית לדרמטולוגיה (AAD)</small></div>
@@ -198,7 +198,7 @@ priv:["מדיניות פרטיות",[
  ["h","למה אנחנו אוספים"],
  "המידע משמש לקביעת התור, אישורו, שליחת תזכורות, שינוי וביטול, יצירת קשר בענייני התור וניהול רשימת הלקוחות לצורך מתן השירות. איננו שולחים הודעות פרסומיות ללא הסכמה מפורשת. ביקורות מתפרסמות באתר רק לאחר אישור של גל, עם השם הפרטי בלבד.",
  ["h","חובה למסור?"],
- "אין חובה חוקית למסור את הפרטים, ומסירתם תלויה בהסכמתכם. שם מלא וטלפון נדרשים כדי לקבוע תור דרך האתר, וכתובת נדרשת לתור אצל הלקוח/ה. אם לא תמסרו אותם, לא ניתן יהיה לקבוע תור דרך האתר. אפשר ליצור קשר ישירות בטלפון או בוואטסאפ. בשליחת הטופס אתם מסכימים לשמירת הפרטים ולשימוש בהם כמפורט כאן.",
+ "אין חובה חוקית למסור את הפרטים, ומסירתם תלויה בהסכמתכם. שם מלא וטלפון נדרשים כדי לקבוע תור דרך האתר, וכתובת נדרשת לתור אצל הלקוח/ה. אם לא תמסרו אותם, לא ניתן יהיה לקבוע תור דרך האתר. אפשר ליצור קשר ישירות בטלפון או בוואטסאפ. בלחיצה על ״קביעת תור״ אתם מסכימים לשמירת הפרטים ולשימוש בהם כמפורט כאן.",
  ["h","למי המידע נמסר"],
  "המידע אינו נמכר. הוא מועבר רק לספקי התשתית שמאפשרים את פעולת האתר, ולרשויות אם החוק מחייב:",
  "• Google Firebase: אחסון התורים והמידע, והזדהות של גל. השרתים עשויים להיות מחוץ לישראל.",
@@ -389,8 +389,8 @@ function render0(){
   if(where==="visit"){var ad=el("input");ad.placeholder="כתובת ביבנה להגעה";ad.id="ad";var sa={};try{sa=JSON.parse(localStorage.getItem("g_addr")||"{}")||{}}catch(e){sa={}}ad.value=sa.a||"";app.appendChild(ad);var fr=el("div","fd");var fl=el("input");fl.placeholder="קומה";fl.id="fl";fl.value=sa.f||"";var dr2=el("input");dr2.placeholder="מספר דלת";dr2.id="dd";dr2.value=sa.d||"";fr.appendChild(fl);fr.appendChild(dr2);app.appendChild(fr);var bc=el("input");bc.placeholder="קוד כניסה לבניין (אם יש)";bc.id="bc";bc.value=sa.c||"";app.appendChild(bc)}
   if(svc&&svc.id.charAt(0)==="3")app.appendChild(payBox());
   (function(){var pl=el("p","mut");pl.setAttribute("style","margin:10px 0 2px;font-size:13px;line-height:1.6");pl.textContent="📌 שינוי ביטול: שינוי תאריך אפשרי עד 4 ימים לפני התור, ישירות באתר. "+(svc&&svc.id.charAt(0)==="3"?"ביטול מוחלט של תור גוונים: אין החזר על המקדמה. ":"")+"לשינוי דחוף אפשר לפנות לגל בוואטסאפ.";pl.textContent=pl.textContent.replace("שינוי ביטול","מדיניות שינויים וביטולים");app.appendChild(pl)})();
-  app.appendChild(lgLine("בלחיצה על ״שליחת בקשה לתור״ אתם מסכימים שהפרטים יישמרו וישמשו לקביעת התור, לתזכורות וליצירת קשר בענייני התור, בהתאם ל"));
-  var g=el("button","go","שליחת בקשה לתור");g.id="go";g.onclick=book;app.appendChild(g);
+  app.appendChild(lgLine("בלחיצה על ״קביעת תור״ אתם מסכימים שהפרטים יישמרו וישמשו לקביעת התור, לתזכורות וליצירת קשר בענייני התור, בהתאם ל"));
+  var g=el("button","go","קביעת תור");g.id="go";g.onclick=book;app.appendChild(g);
   app.appendChild(el("div","msg")).id="msg";
   
 }
@@ -398,10 +398,10 @@ function showWa(t){var m=document.getElementById("msg");if(!m)return;var a=el("a
 function calMk(d,t,dur,nme,loc){
   function f(x){return x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+"T"+pad(x.getHours())+pad(x.getMinutes())+"00"}
   var a=new Date(d+"T"+t+":00"),b=new Date(a.getTime()+dur*60000),title=nme+" – גל פרג׳";
-  var g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&dates="+f(a)+"/"+f(b)+"&location="+encodeURIComponent(loc||"")+"&details="+encodeURIComponent("התור מאושר אחרי תשובה מגל בוואטסאפ");
+  var g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&dates="+f(a)+"/"+f(b)+"&location="+encodeURIComponent(loc||"")+"&details="+encodeURIComponent("התור מאושר סופית על ידי גל");
   function ce(t){return String(t||"").replace(/[\\;,]/g,"\\$&").replace(/\r?\n/g,"\\n")}
   var stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
-  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Gal Farage//Booking//HE","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:"+Date.now()+"-"+f(a)+"@galfarage","DTSTAMP:"+stamp,"DTSTART:"+f(a),"DTEND:"+f(b),"SUMMARY:"+ce(title),"LOCATION:"+ce(loc),"DESCRIPTION:"+ce("התור מאושר אחרי תשובה מגל בוואטסאפ"),"BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:"+ce("תזכורת: מחר יש לך תור אצל גל פרג׳"),"END:VALARM","BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+ce("תזכורת: תור אצל גל פרג׳ בעוד שעה"),"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Gal Farage//Booking//HE","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:"+Date.now()+"-"+f(a)+"@galfarage","DTSTAMP:"+stamp,"DTSTART:"+f(a),"DTEND:"+f(b),"SUMMARY:"+ce(title),"LOCATION:"+ce(loc),"DESCRIPTION:"+ce("התור מאושר סופית על ידי גל"),"BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:"+ce("תזכורת: מחר יש לך תור אצל גל פרג׳"),"END:VALARM","BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+ce("תזכורת: תור אצל גל פרג׳ בעוד שעה"),"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   var l1=el("a","wa","📅 הוספה ליומן גוגל");l1.href=g;l1.target="_blank";l1.rel="noopener noreferrer";
   var l2=el("a","wa","📅 יומן אפל / אאוטלוק");l2.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);
   l2.onclick=function(ev){try{var u=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));ev.preventDefault();var x=document.createElement("a");x.href=u;x.style.display="none";document.body.appendChild(x);x.click();setTimeout(function(){document.body.removeChild(x);URL.revokeObjectURL(u)},4000)}catch(e){}};
@@ -433,7 +433,7 @@ function book(){
   if(saved)window.gHold=Date.now()+20000;
   if(saved)try{gping("🔔 בקשת תור חדשה ל־"+day.split("-").reverse().slice(0,2).join("/")+" בשעה "+slot+" · "+svc.name+(E&&E.slot?" + "+E.n+" ב־"+E.slot:""))}catch(e){}
   var sum=svc.name+" · "+when+(E&&E.slot?"\n➕ "+E.n+" · "+E.day.split("-").reverse().join("/")+" בשעה "+E.slot:"");
-  say(saved?"✅ הבקשה התקבלה והשעה נתפסה עבורך!\n"+sum+"\nגל קיבל התראה ויאשר את התור בהקדם. אין צורך לשלוח הודעה. את הסטטוס אפשר לראות בראש הדף תחת ״התור שלי״, ותופיע שם הודעה ברגע שהתור יאושר.":"📲 כמעט סיימנו! נפתח וואטסאפ עם פרטי התור, רק ללחוץ שליחה (אם לא נפתח, לחצו על הכפתור למטה). התור יאושר סופית ברגע שגל יחזור אליכם.");
+  say(saved?"✅ התור נקבע והשעה נתפסה עבורך!\n"+sum+"\nגל קיבל התראה ויאשר את התור בהקדם. אין צורך לשלוח הודעה בוואטסאפ. את הסטטוס אפשר לראות בראש הדף תחת ״התור שלי״, ותופיע שם הודעה ברגע שהתור יאושר.":"📲 כמעט סיימנו! נפתח וואטסאפ עם פרטי התור, רק ללחוץ שליחה (אם לא נפתח, לחצו על הכפתור למטה). התור יאושר סופית ברגע שגל יחזור אליכם.");
   if(!saved)showWa(txt);showCal(day,slot,svc.dur||30,svc.name,where==="home"?"אצל גל, יבנה":adr);try{localStorage.setItem("g_nm",nm);localStorage.setItem("g_ph",ph||"");localStorage.setItem("g_last",JSON.stringify({id:svc.id,w:where}));if(where==="visit"&&_sa.a.trim())localStorage.setItem("g_addr",JSON.stringify(_sa))}catch(e){}
   showHome();if(where==="home")showAddr();if(hl)showPay("שלום גל, שילמתי מקדמה של ₪150 עבור תור גוונים ב"+when+" ("+nm+"). מצורפת אסמכתא.");
   if(!saved)try{window.open("https://wa.me/972549713914?text="+encodeURIComponent(txt),"_blank")}catch(e){}
@@ -532,7 +532,7 @@ function nxt(){var q=function(t){var h=document.querySelectorAll("#app h2");for(
  if(typeof svc==="undefined"||!svc)return{l:"👆 בחרו שירות",e:document.querySelector("#app .cat")||document.getElementById("app"),b:"start"};
  if(typeof slot==="undefined"||!slot)return{l:"📅 בחרו יום ושעה",e:q("יום")||q("שעה"),b:"start"};
  if(typeof ext!=="undefined"&&ext&&(!ext.day||!ext.slot)&&document.querySelector("#app .ext"))return{l:"💇‍♀️ בחרו יום ושעה ל"+ext.n,e:document.querySelector("#app .ext"),b:"start"};
- return{l:"✅ להמשך: פרטים ושליחה",e:document.getElementById("nm"),b:"center"}}
+ return{l:"✅ להמשך: פרטים וקביעת תור",e:document.getElementById("nm"),b:"center"}}
 function chk(){var n=document.getElementById("nm"),y=window.scrollY>500,vis=false;if(n){var r=n.getBoundingClientRect();vis=r.top<window.innerHeight&&r.bottom>0}var t=nxt();b.textContent=t.l;b.hidden=!(y&&!vis)}
 window.addEventListener("scroll",chk,{passive:true});
 b.onclick=function(){var t=nxt();if(t.e)t.e.scrollIntoView({behavior:"smooth",block:t.b})};
