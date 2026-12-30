@@ -9,7 +9,7 @@ module.exports = async function (req, res) {
     if (!OK.some(function (e) { return m.indexOf(e) === 0; })) { res.status(400).send("bad"); return; }
     var r = await fetch(NTFY, {
       method: "POST",
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Priority": "4" },
       body: m
     });
     if (!r.ok) { res.status(502).send("ntfy " + r.status); return; }
