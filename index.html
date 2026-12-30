@@ -336,17 +336,6 @@ function render0(){
     var ks=svc?keysFor(t,svc.dur):[k],st=+t.slice(0,2)*60+ +t.slice(3),dw=new Date(day+"T00:00:00").getDay(),endOk=!svc||((svc.id.charAt(0)==="3"&&dw!==0&&dw!==5)?st<=900:st+svc.dur<=closeFor(day)*60); // גוונים: התחלה עד 15:00
     b.disabled=!endOk||past||ks.some(function(x){return taken[x]});b.onclick=function(){slot=t;render()};sr.appendChild(b)});
   app.appendChild(sr);
-  if(window.GFB&&GFB.ok){var wb=el("div","wl");
-   if(wlDone[day]){wb.appendChild(el("p","mut","✅ נרשמתם לרשימת המתנה ליום הזה. אם תתפנה שעה, גל יחזור אליכם בוואטסאפ."))}
-   else{var wt=el("button","wlb",wlOpen?"סגירה":"📋 לא מצאתם שעה מתאימה? הצטרפו לרשימת המתנה");wt.type="button";wt.onclick=function(){var y=window.scrollY;wlOpen=!wlOpen;render();window.scrollTo(0,y)};wb.appendChild(wt);
-    if(wlOpen){var wf=el("div","wlf"),wn=el("input"),wp=el("input"),wq=el("input"),wm=el("small","mut",""),sb=el("button","go","הצטרפות לרשימת המתנה");
-     wn.placeholder="שם מלא";wn.id="wln";wp.placeholder="טלפון";wp.type="tel";wp.id="wlp";wq.placeholder="שעות מועדפות (לא חובה)";wq.id="wlq";wq.maxLength=100;
-     try{wn.value=localStorage.getItem("g_nm")||"";wp.value=localStorage.getItem("g_ph")||""}catch(e){}
-     sb.type="button";sb.onclick=function(){var nm=wn.value.trim(),ph=wp.value.replace(/\D/g,""),nt=wq.value.trim(),dy=day;if(!nm||ph.length<9){wm.textContent="נא למלא שם וטלפון תקין";return}
-      sb.disabled=true;wm.textContent="שולח…";GFB.wlAdd({name:nm.slice(0,60),phone:ph.slice(0,20),date:dy,note:nt.slice(0,100)}).then(function(){wlDone[dy]=1;wlOpen=false;try{localStorage.setItem("g_nm",nm);localStorage.setItem("g_ph",ph)}catch(e){}
-       try{gping("📋 נוספו לרשימת המתנה ל־"+dy.split("-").reverse().slice(0,2).join("/"))}catch(e){}render()}).catch(function(){wm.textContent="לא הצלחנו לשלוח, נסו שוב";sb.disabled=false})};
-     wf.appendChild(wn);wf.appendChild(wp);wf.appendChild(wq);wf.appendChild(lgLine("בהצטרפות אתם מאשרים את"));wf.appendChild(sb);wf.appendChild(wm);wb.appendChild(wf)}}
-   app.appendChild(wb)}
   if(svc&&EXTS[svc.id]){var eb=el("div","ext");eb.appendChild(el("b",null,"💇‍♀️ תרצי להוסיף גם פן או תספורת?"));
    eb.appendChild(el("p","mut","זה תור נפרד אחרי שהצבע מוכן (פן או תספורת חצי שעה, שניהם יחד שעה). אפשר לקבוע אותו רק באותו יום של הצבע, אחרי זמן הצבע."));
    var eo=el("div","adds");EO.forEach(function(o){var on=ext&&ext.sel.indexOf(o.n)>=0,b=el("button","add"+(on?" on":""),(on?"✓ ":"+ ")+o.n+" "+LTR("₪"+(o.lo===o.hi?o.lo:o.lo+"–"+o.hi))+" · חצי שעה");b.type="button";
@@ -368,7 +357,18 @@ function render0(){
         b.onclick=function(){ext.slot=t;render()};esr.appendChild(b)})(m)}
        withS(es,function(){return 0});eb.appendChild(esr);
       eb.appendChild(el("p","mut",ext.slot?"✅ "+ext.n+" באותו יום ("+day.split("-").reverse().join("/")+") בשעה "+ext.slot+" · ₪"+ext.p:"בחרו שעה ל"+ext.n+" (באותו יום, מ־"+pad(Math.floor(emin/60))+":"+pad(emin%60)+")"))}}}
-   app.appendChild(eb)}
+   app.appendChild(eb)}  if(window.GFB&&GFB.ok){var wb=el("div","wl");
+   if(wlDone[day]){wb.appendChild(el("p","mut","✅ נרשמתם לרשימת המתנה ליום הזה. אם תתפנה שעה, גל יחזור אליכם בוואטסאפ."))}
+   else{var wt=el("button","wlb",wlOpen?"סגירה":"📋 לא מצאתם שעה מתאימה? הצטרפו לרשימת המתנה");wt.type="button";wt.onclick=function(){var y=window.scrollY;wlOpen=!wlOpen;render();window.scrollTo(0,y)};wb.appendChild(wt);
+    if(wlOpen){var wf=el("div","wlf"),wn=el("input"),wp=el("input"),wq=el("input"),wm=el("small","mut",""),sb=el("button","go","הצטרפות לרשימת המתנה");
+     wn.placeholder="שם מלא";wn.id="wln";wp.placeholder="טלפון";wp.type="tel";wp.id="wlp";wq.placeholder="שעות מועדפות (לא חובה)";wq.id="wlq";wq.maxLength=100;
+     try{wn.value=localStorage.getItem("g_nm")||"";wp.value=localStorage.getItem("g_ph")||""}catch(e){}
+     sb.type="button";sb.onclick=function(){var nm=wn.value.trim(),ph=wp.value.replace(/\D/g,""),nt=wq.value.trim(),dy=day;if(!nm||ph.length<9){wm.textContent="נא למלא שם וטלפון תקין";return}
+      sb.disabled=true;wm.textContent="שולח…";GFB.wlAdd({name:nm.slice(0,60),phone:ph.slice(0,20),date:dy,note:nt.slice(0,100)}).then(function(){wlDone[dy]=1;wlOpen=false;try{localStorage.setItem("g_nm",nm);localStorage.setItem("g_ph",ph)}catch(e){}
+       try{gping("📋 נוספו לרשימת המתנה ל־"+dy.split("-").reverse().slice(0,2).join("/"))}catch(e){}render()}).catch(function(){wm.textContent="לא הצלחנו לשלוח, נסו שוב";sb.disabled=false})};
+     wf.appendChild(wn);wf.appendChild(wp);wf.appendChild(wq);wf.appendChild(lgLine("בהצטרפות אתם מאשרים את"));wf.appendChild(sb);wf.appendChild(wm);wb.appendChild(wf)}}
+   app.appendChild(wb)}
+
   var nq=0;PRODUCTS.forEach(function(p,i){nq+=cart[i]||0});
   var th=el("button","pt"+(showProds?" open":""));th.type="button";th.appendChild(el("span",null,"🛍️ מוצרים לרכישה (לא חובה)"));if(nq)th.appendChild(el("small",null,nq+" נבחרו"));th.appendChild(el("i",null,showProds?"−":"+"));
   th.onclick=function(){var y=window.scrollY;showProds=!showProds;render();window.scrollTo(0,y)};app.appendChild(th);
@@ -406,6 +406,13 @@ function calMk(d,t,dur,nme,loc){
   var l2=el("a","wa","📅 יומן אפל / אאוטלוק");l2.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);
   l2.onclick=function(ev){try{var u=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));ev.preventDefault();var x=document.createElement("a");x.href=u;x.style.display="none";document.body.appendChild(x);x.click();setTimeout(function(){document.body.removeChild(x);URL.revokeObjectURL(u)},4000)}catch(e){}};
   return{l1:l1,l2:l2}}
+function showChg(id,d,m,when,nm){var box=document.getElementById("msg");if(!box)return;
+  var w=el("div");w.style.cssText="margin:12px 0 4px";
+  var b=el("button","wa","🔄 שינוי מועד התור");b.type="button";b.style.cssText="display:block;width:100%;border:0;font:inherit;cursor:pointer;margin:0 0 6px";
+  b.onclick=function(){if(m&&window.gMove)window.gMove(id,d,m);else window.open("https://wa.me/972549713914?text="+encodeURIComponent("שלום גל, אשמח לשנות את התור שלי מיום "+when+" ("+nm+"). אפשר לתאם יום או שעה אחרים?"),"_blank")};
+  var c=el("a",null,"❌ ביטול התור (בוואטסאפ)");c.href="https://wa.me/972549713914?text="+encodeURIComponent("שלום גל, אשמח לבטל את התור שלי מיום "+when+" ("+nm+").");c.target="_blank";c.rel="noopener noreferrer";c.style.cssText="display:block;text-align:center;font-size:14px;color:var(--mut);padding:6px";
+  c.onclick=function(){try{gping("❌ לקוחה מבקשת לבטל תור ב־"+when)}catch(e){}};
+  w.appendChild(b);w.appendChild(c);box.appendChild(w)}
 function showCal(d,t,dur,nme,loc){var m=document.getElementById("msg");if(!m)return;var c=calMk(d,t,dur,nme,loc);
   m.appendChild(document.createElement("br"));m.appendChild(c.l1);m.appendChild(document.createTextNode(" "));m.appendChild(c.l2);m.appendChild(el("p","mut","באייפון, אם יומן אפל לא נפתח: פתחו את האתר בספארי (לא מתוך וואטסאפ או אינסטגרם), או השתמשו ב״יומן גוגל״."))}
 window.gping=function(t){var U="https://ntfy.sh/galfarage-5ab5a306c4d3adc4";function img(){try{(new Image()).src=U+"/publish?message="+encodeURIComponent(t)}catch(e){}}
@@ -433,8 +440,9 @@ function book(){
   if(saved)window.gHold=Date.now()+20000;
   if(saved)try{gping("🔔 בקשת תור חדשה ל־"+day.split("-").reverse().slice(0,2).join("/")+" בשעה "+slot+" · "+svc.name+(E&&E.slot?" + "+E.n+" ב־"+E.slot:""))}catch(e){}
   var sum=svc.name+" · "+when+(E&&E.slot?"\n➕ "+E.n+" · "+E.day.split("-").reverse().join("/")+" בשעה "+E.slot:"");
-  say(saved?"✅ התור נקבע והשעה נתפסה עבורך!\n"+sum+"\nגל קיבל התראה ויאשר את התור בהקדם. אין צורך לשלוח הודעה בוואטסאפ. את הסטטוס אפשר לראות בראש הדף תחת ״התור שלי״, ותופיע שם הודעה ברגע שהתור יאושר.":"📲 כמעט סיימנו! נפתח וואטסאפ עם פרטי התור, רק ללחוץ שליחה (אם לא נפתח, לחצו על הכפתור למטה). התור יאושר סופית ברגע שגל יחזור אליכם.");
-  if(!saved)showWa(txt);showCal(day,slot,svc.dur||30,svc.name,where==="home"?"אצל גל, יבנה":adr);try{localStorage.setItem("g_nm",nm);localStorage.setItem("g_ph",ph||"");localStorage.setItem("g_last",JSON.stringify({id:svc.id,w:where}));if(where==="visit"&&_sa.a.trim())localStorage.setItem("g_addr",JSON.stringify(_sa))}catch(e){}
+  say(saved?"✅ התור נקבע והשעה נתפסה עבורך!\n"+sum+"\nאת פרטי התור אפשר לראות ולשנות בראש הדף תחת ״התור שלי״.":"📲 כמעט סיימנו! נפתח וואטסאפ עם פרטי התור, רק ללחוץ שליחה (אם לא נפתח, לחצו על הכפתור למטה). התור יאושר סופית ברגע שגל יחזור אליכם.");
+  if(!saved)showWa(txt);else if(id)try{showChg(id,{date:day,time:slot,dur:svc.dur||30,svc:svc.name},tok?{t:tok,w:cw,s:cs,d:cd}:null,when,svc.name)}catch(e){}
+  showCal(day,slot,svc.dur||30,svc.name,where==="home"?"אצל גל, יבנה":adr);try{localStorage.setItem("g_nm",nm);localStorage.setItem("g_ph",ph||"");localStorage.setItem("g_last",JSON.stringify({id:svc.id,w:where}));if(where==="visit"&&_sa.a.trim())localStorage.setItem("g_addr",JSON.stringify(_sa))}catch(e){}
   showHome();if(where==="home")showAddr();if(hl)showPay("שלום גל, שילמתי מקדמה של ₪150 עבור תור גוונים ב"+when+" ("+nm+"). מצורפת אסמכתא.");
   if(!saved)try{window.open("https://wa.me/972549713914?text="+encodeURIComponent(txt),"_blank")}catch(e){}
   }
@@ -956,6 +964,7 @@ function draw(){
  box.hidden=!n}
 function watch(){var g=window.GFB;if(!g||!g.ok)return;ld();ids.forEach(function(id){if(W[id])return;
  try{W[id]=g.watchSt(id,function(d){S[id]=d||0;draw();if(d&&d.status==="approved"&&d.date>=td()&&seen().indexOf(id)<0)pop(d,id)},function(){S[id]=0;draw()})}catch(e){}})}
+window.gMove=openMove;
 window.gMyAdd=function(id){if(!id)return;ld();if(ids.indexOf(id)<0){ids.unshift(id);sv()}watch()};
 try{var q=new URLSearchParams(location.search).get("t");if(q&&/^[A-Za-z0-9]{10,40}$/.test(q)){ld();if(ids.indexOf(q)<0){ids.unshift(q);sv()}}}catch(e){}
 window.addEventListener("gfb",watch);if(window.GFB)watch();
