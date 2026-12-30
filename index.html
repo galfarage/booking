@@ -352,7 +352,7 @@ function render0(){
    var eo=el("div","adds");EO.forEach(function(o){var on=ext&&ext.sel.indexOf(o.n)>=0,b=el("button","add"+(on?" on":""),(on?"✓ ":"+ ")+o.n+" "+LTR("₪"+(o.lo===o.hi?o.lo:o.lo+"–"+o.hi))+" · חצי שעה");b.type="button";
     b.onclick=function(){var y=window.scrollY;if(!ext)ext={sel:[],day:null,slot:null,mon:null};var i=ext.sel.indexOf(o.n);if(i>=0)ext.sel.splice(i,1);else ext.sel.push(o.n);if(!ext.sel.length)ext=null;else{extSet(ext);ext.slot=null}render();window.scrollTo(0,y)};eo.appendChild(b)});eb.appendChild(eo);
    if(ext){var xb=el("div","xs");xb.setAttribute("role","status");var bp=parseInt(String(svc.price),10)||0,tl=bp+ext.lo,th2=bp+ext.hi;
-    [["🎨 "+svc.bname,"₪"+bp],["➕ תוספת: "+ext.n+" ("+(ext.d===30?"חצי שעה":"שעה")+")","₪"+ext.p]].forEach(function(r){var d=el("div","xr");d.appendChild(el("span",null,r[0]));d.appendChild(el("b",null,LTR(r[1])));xb.appendChild(d)});
+    [["🎨 "+svc.bname+(day&&slot?" · "+day.split("-").reverse().slice(0,2).join("/")+" בשעה "+slot:""),"₪"+bp],["➕ "+ext.n+" ("+(ext.d===30?"חצי שעה":"שעה")+")"+(ext.slot?" · "+day.split("-").reverse().slice(0,2).join("/")+" בשעה "+ext.slot:" · בחרו שעה"),"₪"+ext.p]].forEach(function(r){var d=el("div","xr");d.appendChild(el("span",null,r[0]));d.appendChild(el("b",null,LTR(r[1])));xb.appendChild(d)});
     var tt=el("div","xr xt");tt.appendChild(el("span",null,"סה״כ כולל הצבע"));tt.appendChild(el("b",null,LTR("₪"+(tl===th2?tl:tl+"–"+th2))));xb.appendChild(tt);eb.appendChild(xb)}
    if(ext){
     if(!day||!slot)eb.appendChild(el("p","mut","בחרו קודם יום ושעה לצבע למעלה, ואז אפשר לבחור את ה"+ext.n+"."));
@@ -430,11 +430,13 @@ function book(){
   function go(saved,id){
   if(saved&&id&&tok)try{var cc=JSON.parse(localStorage.getItem("g_chg")||"{}");cc[id]={t:tok,w:cw,s:cs,d:cd};localStorage.setItem("g_chg",JSON.stringify(cc))}catch(e){}
   if(saved&&id&&window.gMyAdd)try{gMyAdd(id)}catch(e){}
-  if(saved)try{gping("🔔 בקשת תור חדשה ל־"+day.split("-").reverse().slice(0,2).join("/")+" בשעה "+slot)}catch(e){}
-  say(saved?"✅ הבקשה התקבלה והשעה נשמרה עבורך!\nשלב אחרון: לחצו על הכפתור למטה ושלחו לגל הודעה בוואטסאפ. התור יאושר סופית ברגע שגל יחזור אליכם. את הסטטוס אפשר לראות בראש הדף תחת ״התור שלי״.":"📲 כמעט סיימנו! נפתח וואטסאפ עם פרטי התור, רק ללחוץ שליחה (אם לא נפתח, לחצו על הכפתור למטה). התור יאושר סופית ברגע שגל יחזור אליכם.");
-  showWa(txt);showCal(day,slot,svc.dur||30,svc.name,where==="home"?"אצל גל, יבנה":adr);try{localStorage.setItem("g_nm",nm);localStorage.setItem("g_ph",ph||"");localStorage.setItem("g_last",JSON.stringify({id:svc.id,w:where}));if(where==="visit"&&_sa.a.trim())localStorage.setItem("g_addr",JSON.stringify(_sa))}catch(e){}
+  if(saved)window.gHold=Date.now()+20000;
+  if(saved)try{gping("🔔 בקשת תור חדשה ל־"+day.split("-").reverse().slice(0,2).join("/")+" בשעה "+slot+" · "+svc.name+(E&&E.slot?" + "+E.n+" ב־"+E.slot:""))}catch(e){}
+  var sum=svc.name+" · "+when+(E&&E.slot?"\n➕ "+E.n+" · "+E.day.split("-").reverse().join("/")+" בשעה "+E.slot:"");
+  say(saved?"✅ הבקשה התקבלה והשעה נתפסה עבורך!\n"+sum+"\nגל קיבל התראה ויאשר את התור בהקדם. אין צורך לשלוח הודעה. את הסטטוס אפשר לראות בראש הדף תחת ״התור שלי״, ותופיע שם הודעה ברגע שהתור יאושר.":"📲 כמעט סיימנו! נפתח וואטסאפ עם פרטי התור, רק ללחוץ שליחה (אם לא נפתח, לחצו על הכפתור למטה). התור יאושר סופית ברגע שגל יחזור אליכם.");
+  if(!saved)showWa(txt);showCal(day,slot,svc.dur||30,svc.name,where==="home"?"אצל גל, יבנה":adr);try{localStorage.setItem("g_nm",nm);localStorage.setItem("g_ph",ph||"");localStorage.setItem("g_last",JSON.stringify({id:svc.id,w:where}));if(where==="visit"&&_sa.a.trim())localStorage.setItem("g_addr",JSON.stringify(_sa))}catch(e){}
   showHome();if(where==="home")showAddr();if(hl)showPay("שלום גל, שילמתי מקדמה של ₪150 עבור תור גוונים ב"+when+" ("+nm+"). מצורפת אסמכתא.");
-  try{window.open("https://wa.me/972549713914?text="+encodeURIComponent(txt),"_blank")}catch(e){}
+  if(!saved)try{window.open("https://wa.me/972549713914?text="+encodeURIComponent(txt),"_blank")}catch(e){}
   }
   function bookExt(g){var t2=(function(){try{var a=new Uint8Array(12);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return("0"+x.toString(16)).slice(-2)}).join("")}catch(e){return ""}})(),
    k2=kk(E.day,E.slot,E.d),a2={date:E.day,time:E.slot,name:nm,phone:ph,svc:E.n,price:E.p,dur:E.d,where:cw,addr:adr,code:code,dep:false,prods:"",note:"בהמשך לצבע ב־"+day.split("-").reverse().join("/")+" "+slot};
@@ -961,7 +963,7 @@ window.addEventListener("gfb",watch);if(window.GFB)watch();
 </script>
 <script>
 window.addEventListener("gfb",function(){try{GFB.watchOff(function(m){var a=Object.keys(m).sort().join(),b=Object.keys(OFFD).sort().join();OFFD=m;if(a!==b){if(day&&OFFD[day]){day=null;slot=null}var y=window.scrollY;render();window.scrollTo(0,y);window.dispatchEvent(new Event("offchg"))}})}catch(e){}});
-window.addEventListener("gfb",function(){try{GFB.watchSlots(function(m){var a=Object.keys(m).sort().join(),b=Object.keys(taken).sort().join();taken=m;if(a!==b){var y=window.scrollY;render();window.scrollTo(0,y)}})}catch(e){}});
+window.addEventListener("gfb",function(){try{GFB.watchSlots(function(m){var a=Object.keys(m).sort().join(),b=Object.keys(taken).sort().join();taken=m;if(a!==b&&!(window.gHold&&Date.now()<window.gHold)){var y=window.scrollY;render();window.scrollTo(0,y)}})}catch(e){}});
 </script>
 <noscript><p style="padding:16px;text-align:center;color:#f3ead7;background:#1a1712">צריך להפעיל JavaScript כדי לקבוע תור. אפשר לקבוע גם בוואטסאפ: <a href="https://wa.me/972549713914" style="color:#d4af37">0549713914</a></p></noscript>
 <script nomodule>document.addEventListener("DOMContentLoaded",function(){var a=document.getElementById("app");if(a)a.innerHTML='<p style="padding:16px;text-align:center;line-height:1.7">הדפדפן שלכם ישן מדי לדף הזה.<br>אפשר לפתוח בכרום או בספארי מעודכנים,<br>או לקבוע תור בוואטסאפ: <a href="https://wa.me/972549713914" style="color:#d4af37">0549713914</a></p>'});</script>
